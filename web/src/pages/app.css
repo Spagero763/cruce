@@ -251,6 +251,33 @@
 .order-done .display { font-size: var(--step-3); color: var(--landed); }
 .order-done .note { color: color-mix(in oklab, var(--paper) 70%, var(--ink)); }
 
+/* A way out to a bank, where a licensed ramp covers the currency. */
+.ramp {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.ramp .note { margin-top: 4px; }
+.ramp-title { margin: 0; font-weight: 600; }
+
+.ramp-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--fg);
+  border-radius: 999px;
+  font-weight: 500;
+  transition: background 0.2s, color 0.2s;
+}
+.ramp-link:hover { background: var(--fg); color: var(--bg); }
+.order-action .ramp-link { margin-top: 12px; }
+
 /* Me */
 .me-head {
   display: flex;

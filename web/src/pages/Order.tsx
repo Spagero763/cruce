@@ -10,6 +10,7 @@ import { explain } from "../lib/explain";
 import { money, shortAddress } from "../lib/format";
 import { useI18n, type Key } from "../lib/i18n";
 import { gsap, prefersReducedMotion, useGSAP } from "../lib/motion";
+import { addMoneyLink, cashOutLink, rampCountry } from "../lib/ramps";
 import { useWallet } from "../lib/wallet";
 import { NotFound } from "./NotFound";
 import "./app.css";
@@ -263,6 +264,11 @@ export function Order() {
                 {direct && wallet.canConnect && !wallet.isMiniPay && !needsCelo && <p className="order-fine">{t("fee.celo")}</p>}
                 {needsCelo && <p className="order-note order-note--problem">{t("fee.noCelo")}</p>}
                 {short !== null && <p className="order-note order-note--problem">{t("order.short", { have: money(held!, f), need: money(short, f) })}</p>}
+                {short !== null && rampCountry(order.from) && (
+                  <a className="ramp-link" href={addMoneyLink(order.from, wallet.address)!} target="_blank" rel="noopener">
+                    {t(`ramp.add.${rampCountry(order.from)}` as Key, { token: f.label })} <Arrow />
+                  </a>
+                )}
               </div>
             )}
             {error && <p className="form-error">{error}</p>}
@@ -280,6 +286,18 @@ export function Order() {
               {order.recipient && t("order.done.to", { to: shortAddress(order.recipient) })}
               {counterparties > 0 && ` · ${t("order.done.makers", { n: counterparties })}`}
             </p>
+          </div>
+        )}
+
+        {order.status === "done" && rampCountry(order.to) && (
+          <div className="ramp o-reveal">
+            <div>
+              <p className="ramp-title">{t(`ramp.out.title.${rampCountry(order.to)}` as Key, { token: tc.label })}</p>
+              <p className="note">{t(`ramp.out.body.${rampCountry(order.to)}` as Key)}</p>
+            </div>
+            <a className="ramp-link" href={cashOutLink(order.to)!} target="_blank" rel="noopener">
+              {t("ramp.out.cta")} <Arrow />
+            </a>
           </div>
         )}
 

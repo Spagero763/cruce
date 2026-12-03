@@ -41,7 +41,7 @@ const HELP: Record<Lang, { title: string; lead: string; sections: Section[] }> =
       },
       {
         title: "Can I cash out to a bank account?",
-        body: "Not through Cruce. It changes one digital currency into another and never sends money to a bank. To cash out, use a service that supports your currency and your country, with the currency Cruce delivered to your wallet.",
+        body: "In Argentina and Brazil, yes, through Ripio: change into wARS or wBRL, then the order page links you to Ripio, which sells it for pesos (Mercado Pago or bank transfer) or reais (PIX). Ripio checks your ID and needs an account in that country. Cruce itself never sends money to a bank. Elsewhere, use a service that supports your currency and country.",
       },
       {
         title: "Which wallets work?",
@@ -84,7 +84,7 @@ const HELP: Record<Lang, { title: string; lead: string; sections: Section[] }> =
       },
       {
         title: "¿Puedo retirar a una cuenta bancaria?",
-        body: "No a través de Cruce. Cambia una moneda digital por otra y nunca envía dinero a un banco. Para retirar, usa un servicio que acepte tu moneda y tu país, con la moneda que Cruce dejó en tu billetera.",
+        body: "En Argentina y Brasil, sí, con Ripio: cambiá a wARS o wBRL y la página de la orden te lleva a Ripio, que los vende por pesos (Mercado Pago o transferencia) o por reales (PIX). Ripio verifica tu identidad y necesita una cuenta en ese país. Cruce nunca envía dinero a un banco. En otros países, usá un servicio que acepte tu moneda y tu país.",
       },
       {
         title: "¿Qué billeteras funcionan?",
@@ -134,7 +134,7 @@ const HELP: Record<Lang, { title: string; lead: string; sections: Section[] }> =
       },
       {
         title: "Posso sacar para uma conta bancária?",
-        body: "Não pelo Cruce. Ele troca uma moeda digital por outra e nunca envia dinheiro a um banco. Para sacar, use um serviço que aceite sua moeda e seu país, com a moeda que o Cruce entregou na sua carteira.",
+        body: "Na Argentina e no Brasil, sim, pela Ripio: troque para wARS ou wBRL e a página do pedido leva você à Ripio, que vende por pesos (Mercado Pago ou transferência) ou por reais (PIX). A Ripio verifica sua identidade e exige uma conta nesse país. O Cruce nunca envia dinheiro a um banco. Em outros países, use um serviço que aceite sua moeda e seu país.",
       },
       {
         title: "Quais carteiras funcionam?",
