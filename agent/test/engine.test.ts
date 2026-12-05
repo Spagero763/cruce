@@ -69,6 +69,26 @@ describe("running an order", () => {
     expect(priced.sent[0].to).toBe("0x0000000000000000000000000000000000000ee2");
   });
 
+  it("refuses a Textile quote that takes less than the whole amount and fills elsewhere", async () => {
+    const store = await memoryStore();
+    const f = fakes();
+    const engine = createEngine(cfg, store, f.chain, f.venues, quiet);
+    await paidOrder(store, f, "wARS", "USDT", "165000");
+    const firm = f.venues.textile.firm;
+    let cancelled = 0;
+    f.venues.textile.firm = async (args) => {
+      const q = await firm(args);
+      return q.status === "quoted" ? { ...q, takerPays: args.sellAmount / 2n } : q;
+    };
+    f.venues.textile.cancel = async () => {
+      cancelled++;
+    };
+    const done = (await engine.run(ID))!;
+    expect(done.status).toBe("done");
+    expect(cancelled).toBe(1);
+    expect(f.sent.every((s) => s.to !== "0x0000000000000000000000000000000000000ee1")).toBe(true);
+  });
+
   it("gives up after repeated failures and returns the pesos untouched when nothing was converted", async () => {
     const store = await memoryStore();
     const f = fakes({ noTextile: true, noUniswap: true });

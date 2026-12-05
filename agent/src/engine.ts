@@ -149,7 +149,12 @@ export function createEngine(cfg: Config, store: Store, chain: Chain, venues: Ve
       throw new Retry(`textile: ${String(err instanceof Error ? err.message : err).slice(0, 160)}`);
     });
     if (q.status === "no_quote") throw new Retry(`textile: ${q.reason}`);
-    if (q.buyAmount < minOut || q.takerPays > amountIn) {
+    // Anything it takes short of the full amount would be left in the agent wallet, owed to no one.
+    if (q.takerPays !== amountIn) {
+      await venues.textile.cancel(q.rfqId, q.claimToken);
+      throw new Retry(`textile would take ${q.takerPays} of ${amountIn}`);
+    }
+    if (q.buyAmount < minOut) {
       await venues.textile.cancel(q.rfqId, q.claimToken);
       throw new Retry(`textile quoted ${q.buyAmount} under the minimum ${minOut}`);
     }
