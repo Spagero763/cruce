@@ -165,7 +165,7 @@ export function CashOut() {
               <dt>{t("cash.fact.checked")}</dt>
               <dd>
                 <strong className="mono">{new Date(`${route.checked}T00:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</strong>
-                <span>{t("cash.checked.body", { provider: route.provider })}</span>
+                <span>{route.provider === "Ripio" ? t("cash.checked.firstScreen") : t("cash.checked.body", { provider: route.provider })}</span>
               </dd>
             </div>
           </dl>
