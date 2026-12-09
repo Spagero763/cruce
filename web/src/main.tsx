@@ -41,8 +41,18 @@ function Shell() {
 
   useEffect(() => {
     requestAnimationFrame(() => ScrollTrigger.refresh());
-    if (hash) document.querySelector(hash)?.scrollIntoView();
     document.title = TITLES[pathname] ?? (pathname.startsWith(CASH) ? cashOutTitle(pathname.split("/")[2]) : pathname.startsWith("/o/") ? "Your conversion · Cruce" : "Cruce");
+    if (!hash) return;
+    // A page that loads on demand isn't drawn yet when the address changes, so the section is looked for until it is.
+    let tries = 0;
+    let timer = 0;
+    const seek = () => {
+      const el = document.querySelector(hash);
+      if (el) el.scrollIntoView();
+      else if (tries++ < 60) timer = window.setTimeout(seek, 50);
+    };
+    seek();
+    return () => clearTimeout(timer);
   }, [pathname, hash]);
 
   return (
