@@ -26,8 +26,8 @@
     "viem": "^2"
   },
   "devDependencies": {
-    "typescript": "^5.9.0",
-    "viem": "^2.57.0"
+    "typescript": "5.9.3",
+    "viem": "2.57.13"
   },
   "dependencies": {
     "@x402/core": "2.28.0",
