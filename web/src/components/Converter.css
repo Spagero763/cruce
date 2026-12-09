@@ -137,7 +137,7 @@
 }
 .cv-cmp .mono { font-size: 0.8rem; }
 .cv-delta { min-width: 5ch; text-align: right; }
-.cv-delta.is-up { color: color-mix(in oklab, var(--landed) 70%, var(--ink)); }
+.cv-delta.is-up { color: color-mix(in oklab, var(--landed) 45%, var(--ink)); }
 .cv-delta.is-down { color: var(--problem); }
 
 .cv-recipient { display: grid; gap: 10px; }

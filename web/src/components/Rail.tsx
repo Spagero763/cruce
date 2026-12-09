@@ -1,3 +1,4 @@
+import { useOutLink } from "../lib/minipay";
 import "./Rail.css";
 
 export interface Stop {
@@ -12,6 +13,7 @@ export interface Stop {
  * step lands; the active stop breathes until its transaction is in.
  */
 export function Rail({ stops, explorer, viewLabel }: { stops: Stop[]; explorer: string; viewLabel: string }) {
+  const out = useOutLink();
   const done = stops.filter((s) => s.state === "done").length;
   const progress = stops.length > 1 ? Math.min(1, done / (stops.length - 1)) : 1;
   return (
@@ -27,7 +29,7 @@ export function Rail({ stops, explorer, viewLabel }: { stops: Stop[]; explorer: 
             {s.sub && <span className="rail-sub mono">{s.sub}</span>}
           </span>
           {s.tx && (
-            <a className="rail-link mono" href={`${explorer}/tx/${s.tx}`} target="_blank" rel="noreferrer">
+            <a className="rail-link mono" href={`${explorer}/tx/${s.tx}`} {...out}>
               {viewLabel} ↗
             </a>
           )}

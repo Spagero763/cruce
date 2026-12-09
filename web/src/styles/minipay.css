@@ -1,0 +1,66 @@
+/* Inside MiniPay: nothing to read under 14px and nothing to tap under 44px, which is what its
+   listing asks for. Everywhere else the page keeps its own sizes. */
+.in-minipay { --step--1: 0.875rem; }
+
+.in-minipay .eyebrow,
+.in-minipay .cv-meta,
+.in-minipay .cv-fee,
+.in-minipay .cv-fresh,
+.in-minipay .cv-balance,
+.in-minipay .cv-part,
+.in-minipay .cv-cmp,
+.in-minipay .flag,
+.in-minipay .live-l,
+.in-minipay .live-pair,
+.in-minipay .live-when,
+.in-minipay .live-tx,
+.in-minipay .rail-sub,
+.in-minipay .rail-link,
+.in-minipay .wallet-code,
+.in-minipay .chip--sm,
+.in-minipay .cash-n,
+.in-minipay .cash-facts dt,
+.in-minipay .story-num,
+.in-minipay .devs .code,
+.in-minipay .field > span,
+.in-minipay .order-line .mono,
+.in-minipay .order-fine,
+.in-minipay pre.code,
+.in-minipay .api-list em,
+.in-minipay .link-box,
+.in-minipay .nav-link,
+.in-minipay .cv-cmp .mono,
+.in-minipay .api-list .mono,
+.in-minipay .wallet-address,
+.in-minipay .story-progress {
+  font-size: 0.875rem;
+}
+
+.in-minipay .note[style] { font-size: 0.875rem !important; }
+
+/* Wide tracking was set for 11px labels. At 14px it would push them onto a second line. */
+.in-minipay .eyebrow,
+.in-minipay .cash-facts dt {
+  letter-spacing: 0.08em;
+}
+
+.in-minipay .chip,
+.in-minipay .flag,
+.in-minipay .cv-part {
+  height: 44px;
+}
+
+.in-minipay .cv-amount { min-height: 44px; }
+
+.in-minipay .nav-home,
+.in-minipay .nav-link:not(.nav-link--how),
+.in-minipay .footer-links a,
+.in-minipay .text-btn,
+.in-minipay .rail-link,
+.in-minipay .live-tx {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.in-minipay .footer-links { flex-wrap: wrap; gap: 0 22px; }

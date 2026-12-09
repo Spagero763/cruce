@@ -4,6 +4,7 @@ import { api, ApiError, type AppConfig, type Compare, type Currency, type Quote 
 import { explain } from "../lib/explain";
 import { money, percent, rateLine } from "../lib/format";
 import { useI18n, type Lang } from "../lib/i18n";
+import { shownInMiniPay } from "../lib/minipay";
 import { useWallet } from "../lib/wallet";
 import { CurrencyMark } from "./CurrencyMark";
 import { Magnetic, Arrow } from "./Magnetic";
@@ -236,6 +237,8 @@ export function Converter({ config, start = {}, className = "", onQuote }: { con
           <input className="cv-address mono" value={recipient} onChange={(e) => setRecipient(e.target.value.trim())} placeholder="0x…" aria-label={t("cv.address")} spellCheck={false} />
         )}
       </div>
+
+      {wallet.isMiniPay && !other && !shownInMiniPay(tc.code) && <p className="cv-fee">{t("minipay.unseen", { token: tc.label })}</p>}
 
       {error && quote && <p className="form-error">{error}</p>}
 

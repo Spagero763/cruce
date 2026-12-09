@@ -24,10 +24,14 @@ const TECHNICAL = /0x[0-9a-fA-F]{8,}|Version: |Contract Call|Request Arguments|D
  * Turns an error into one line a person can act on. Returns null for things the person did
  * themselves (closing the wallet prompt), which deserve no message at all.
  */
-export function explain(e: unknown, t: (key: Key, vars?: Record<string, string | number>) => string): string | null {
+export function explain(e: unknown, t: (key: Key, vars?: Record<string, string | number>) => string, miniPay = false): string | null {
+  // 4001 is the wallet saying the person closed the prompt, whatever words it uses.
+  for (let c = e as { code?: unknown; cause?: unknown } | undefined, i = 0; c && typeof c === "object" && i < 5; c = c.cause as typeof c, i++) {
+    if (c.code === 4001) return null;
+  }
   const msg = e instanceof Error ? e.message : typeof e === "string" ? e : "";
   for (const [re, key] of KNOWN) {
-    if (re.test(msg)) return key && t(key);
+    if (re.test(msg)) return key && t(miniPay && key === "err.noGas" ? "minipay.noFee" : key);
   }
   if (msg && msg.length <= 160 && !TECHNICAL.test(msg)) return msg;
   return t("error.generic");

@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import { api, type Activity, type AppConfig } from "../lib/api";
 import { money, timeAgo, usd } from "../lib/format";
 import { useI18n } from "../lib/i18n";
+import { useOutLink } from "../lib/minipay";
 import { CurrencyMark } from "./CurrencyMark";
 import "./LiveActivity.css";
 
 /** What has moved through the agent, straight from the orders table, each with its chain receipt. */
 export function LiveActivity() {
   const { t, locale } = useI18n();
+  const out = useOutLink();
   const [data, setData] = useState<{ a: Activity; config: AppConfig } | null>(null);
 
   useEffect(() => {
@@ -74,7 +76,7 @@ export function LiveActivity() {
               </span>
               <span className="live-when mono">{timeAgo(r.at, locale)}</span>
               {r.tx && (
-                <a className="live-tx mono" href={`${config.explorer}/tx/${r.tx}`} target="_blank" rel="noreferrer">
+                <a className="live-tx mono" href={`${config.explorer}/tx/${r.tx}`} {...out}>
                   {t("order.view")} ↗
                 </a>
               )}

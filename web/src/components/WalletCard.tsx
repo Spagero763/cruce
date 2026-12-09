@@ -5,6 +5,7 @@ import { api, type AppConfig, type Currency } from "../lib/api";
 import { explain } from "../lib/explain";
 import { money, shortAddress } from "../lib/format";
 import { useI18n } from "../lib/i18n";
+import { useOutLink } from "../lib/minipay";
 import { useWallet } from "../lib/wallet";
 import { CurrencyMark } from "./CurrencyMark";
 import { Magnetic } from "./Magnetic";
@@ -12,10 +13,14 @@ import "./WalletCard.css";
 
 type Balances = { currency: Currency; amount: bigint }[];
 
+// Dust left by an old trade would print as 0.00, which reads as a mistake.
+const shows = (b: Balances[number]) => /[1-9]/.test(money(b.amount, b.currency));
+
 /** The money behind the address: what's in it, how to receive, how to send it on, how to sign out. */
 export function WalletCard({ config }: { config: AppConfig }) {
   const { t } = useI18n();
   const wallet = useWallet();
+  const out = useOutLink();
   const [balances, setBalances] = useState<Balances | null>(null);
   const [qr, setQr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -103,23 +108,30 @@ export function WalletCard({ config }: { config: AppConfig }) {
     <div className="card me-reveal wallet">
       <div className="wallet-head">
         <p className="eyebrow">{t("wallet.title")}</p>
-        <button className="text-btn" onClick={() => wallet.disconnect()}>
-          {t("nav.signout")}
-        </button>
+        {!wallet.isMiniPay && (
+          <button className="text-btn" onClick={() => wallet.disconnect()}>
+            {t("nav.signout")}
+          </button>
+        )}
       </div>
 
       <ul className="wallet-balances">
         {balances === null && <li className="note">…</li>}
-        {balances?.filter((b) => b.amount > 0n).map((b) => (
+        {balances?.filter(shows).map((b) => (
           <li key={b.currency.code} className="wallet-balance">
             <CurrencyMark code={b.currency.code} />
             <span className="display">{money(b.amount, b.currency)}</span>
             <span className="mono wallet-code">{b.currency.label}</span>
           </li>
         ))}
-        {balances?.every((b) => b.amount === 0n) && <li className="note">{t("wallet.empty")}</li>}
+        {balances && !balances.some(shows) && <li className="note">{t("wallet.empty")}</li>}
       </ul>
 
+      {/* MiniPay receives and sends itself. What it can't do is show the local money, so that stays. */}
+      {wallet.isMiniPay && <p className="note">{t("wallet.minipay")}</p>}
+
+      {!wallet.isMiniPay && (
+        <>
       <div className="wallet-receive">
         {qr && <img className="wallet-qr" src={qr} alt="" width={110} height={110} />}
         <div>
@@ -163,13 +175,15 @@ export function WalletCard({ config }: { config: AppConfig }) {
         {sent && (
           <p className="note">
             {t("wallet.sent")}{" "}
-            <a className="mono" href={`${config.explorer}/tx/${sent}`} target="_blank" rel="noreferrer">
+            <a className="mono" href={`${config.explorer}/tx/${sent}`} {...out}>
               {t("order.view")} ↗
             </a>
           </p>
         )}
         {error && <p className="form-error">{error}</p>}
       </form>
+        </>
+      )}
     </div>
   );
 }

@@ -368,7 +368,7 @@ pre.code .c { color: color-mix(in oklab, var(--paper) 50%, var(--ink)); }
 
 .api-list li {
   display: grid;
-  grid-template-columns: 6ch 1fr;
+  grid-template-columns: 6ch minmax(0, 1fr);
   gap: 12px;
   align-items: baseline;
   font-size: 0.9rem;
@@ -376,7 +376,7 @@ pre.code .c { color: color-mix(in oklab, var(--paper) 50%, var(--ink)); }
   border-bottom: 1px solid var(--line);
 }
 
-.api-list .mono { font-size: 0.8rem; }
+.api-list .mono { font-size: 0.8rem; overflow-wrap: anywhere; }
 .api-list em { color: var(--muted); font-style: normal; display: block; font-size: 0.85rem; }
 
 .link-box {

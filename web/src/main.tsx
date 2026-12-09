@@ -11,6 +11,7 @@ import { cashOutTitle } from "./lib/titles";
 import { Landing } from "./pages/Landing";
 import { NotFound } from "./pages/NotFound";
 import "./styles/base.css";
+import "./styles/minipay.css";
 
 const Order = lazy(() => import("./pages/Order").then((m) => ({ default: m.Order })));
 const Me = lazy(() => import("./pages/Me").then((m) => ({ default: m.Me })));

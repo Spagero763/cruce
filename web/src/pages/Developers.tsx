@@ -170,7 +170,9 @@ export function Developers() {
                 <span className="note">{p.stats ? t("devp.stats", { n: p.stats.done, usd: usd(p.stats.usd, locale) }) : p.name}</span>
               </div>
             ))}
-            {wallet.address ? (
+            {wallet.isMiniPay ? (
+              <p className="note">{t("devp.partner.minipay")}</p>
+            ) : wallet.address ? (
               <form
                 style={{ marginTop: 16, display: "grid", gap: 10 }}
                 onSubmit={(e) => {

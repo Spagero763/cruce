@@ -4,6 +4,7 @@ import { CurrencyMark } from "../components/CurrencyMark";
 import { TLink } from "../components/Transition";
 import { api, type AppConfig, type CashOutCountry, type CashOutMethod } from "../lib/api";
 import { useI18n, type Key } from "../lib/i18n";
+import { useOutLink } from "../lib/minipay";
 import "./app.css";
 import "./CashOut.css";
 
@@ -22,6 +23,7 @@ export function CashOut() {
   const { t, locale } = useI18n();
   const { country: slug } = useParams();
   const navigate = useNavigate();
+  const out = useOutLink();
   const [countries, setCountries] = useState<CashOutCountry[] | null>(null);
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [failed, setFailed] = useState(false);
@@ -114,7 +116,7 @@ export function CashOut() {
               <span className="cash-n mono">3</span>
               <h2>{t("cash.pays", { provider: route.provider })}</h2>
               <p>{route.methods.map((m) => t(METHOD[m])).join(", ")}</p>
-              <a className="ramp-link" href={route.url} target="_blank" rel="noopener noreferrer">
+              <a className="ramp-link" href={route.url} {...out}>
                 {t("cash.open", { provider: route.provider })}
                 <span aria-hidden>↗</span>
               </a>

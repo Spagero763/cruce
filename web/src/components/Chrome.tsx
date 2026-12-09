@@ -64,19 +64,19 @@ export function Nav() {
               </button>
             ))}
           </div>
-          {wallet.address ? (
-            <TLink to="/me" className="nav-wallet">
-              <span className="nav-wallet-dot is-on" />
-              <span className="nav-wallet-label">{shortAddress(wallet.address)}</span>
-            </TLink>
-          ) : (
-            !wallet.isMiniPay && (
+          {/* MiniPay is the wallet there: no address to show and nothing to connect. */}
+          {!wallet.isMiniPay &&
+            (wallet.address ? (
+              <TLink to="/me" className="nav-wallet">
+                <span className="nav-wallet-dot is-on" />
+                <span className="nav-wallet-label">{shortAddress(wallet.address)}</span>
+              </TLink>
+            ) : (
               <button className="nav-wallet" onClick={() => void wallet.connect().catch(() => {})} disabled={!wallet.canConnect}>
                 <span className="nav-wallet-dot" />
                 <span className="nav-wallet-label">{t("nav.connect")}</span>
               </button>
-            )
-          )}
+            ))}
         </div>
       </div>
     </header>
@@ -95,6 +95,7 @@ export function Footer() {
         <nav className="footer-links">
           <TLink to="/cash-out">{t("footer.cash")}</TLink>
           <TLink to="/help">{t("footer.help")}</TLink>
+          <TLink to="/help#support">{t("footer.support")}</TLink>
           <TLink to="/privacy">{t("footer.privacy")}</TLink>
           <TLink to="/terms">{t("footer.terms")}</TLink>
         </nav>

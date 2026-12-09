@@ -6,7 +6,7 @@ const X = "https://x.com/Spagero71";
 const REPO = "https://github.com/Spagero763/cruce";
 const UPDATED = "26 November 2026";
 
-type Section = { title: string; body: ReactNode };
+type Section = { id?: string; title: string; body: ReactNode };
 
 const contact = (
   <>
@@ -59,7 +59,7 @@ const HELP: Record<Lang, { title: string; lead: string; sections: Section[] }> =
           </>
         ),
       },
-      { title: "Need a hand?", body: contact },
+      { id: "support", title: "Need a hand?", body: contact },
     ],
   },
   es: {
@@ -107,6 +107,7 @@ const HELP: Record<Lang, { title: string; lead: string; sections: Section[] }> =
         ),
       },
       {
+        id: "support",
         title: "¿Necesitas ayuda?",
         body: (
           <>
@@ -161,6 +162,7 @@ const HELP: Record<Lang, { title: string; lead: string; sections: Section[] }> =
         ),
       },
       {
+        id: "support",
         title: "Precisa de ajuda?",
         body: (
           <>
@@ -274,7 +276,7 @@ function Doc({ title, lead, note, sections }: { title: string; lead: string; not
       <p className="lead">{lead}</p>
       {note && <p className="note doc-note">{note}</p>}
       {sections.map((s) => (
-        <section key={s.title} className="doc-section">
+        <section key={s.title} id={s.id} className="doc-section">
           <h2>{s.title}</h2>
           <div className="doc-body">{s.body}</div>
         </section>

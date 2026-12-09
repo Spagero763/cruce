@@ -34,6 +34,9 @@ export function Me() {
     { scope: root, dependencies: [!!state] },
   );
 
+  // MiniPay connects by itself a moment after the page opens, so there is nothing to press there.
+  if (!wallet.address && wallet.isMiniPay) return <div className="page wrap" />;
+
   if (!wallet.address) {
     return (
       <div className="page wrap not-found">

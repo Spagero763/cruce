@@ -166,7 +166,7 @@
 }
 
 .story-num {
-  color: var(--cross);
+  color: color-mix(in oklab, var(--cross) 86%, var(--ink));
   font-size: 0.85rem;
 }
 

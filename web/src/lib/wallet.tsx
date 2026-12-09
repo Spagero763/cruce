@@ -149,6 +149,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     remember(null);
   }, [source]);
 
+  // Inside MiniPay the page follows its rules for text size, tap size and what a wallet screen shows.
+  useEffect(() => {
+    document.documentElement.classList.toggle("in-minipay", isMiniPay);
+  }, [isMiniPay]);
+
   // MiniPay injects an already-connected wallet, so nobody there ever sees a sign-in screen.
   useEffect(() => {
     if (!injected) return;

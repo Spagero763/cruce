@@ -18,7 +18,7 @@ export const Rolling = memo(function Rolling({ value, className = "" }: { value:
 
   const chars = Array.from(shown);
   return (
-    <span className={`roll ${className}`} aria-label={shown}>
+    <span className={`roll ${className}`} role="img" aria-label={shown}>
       {chars.map((ch, i) => {
         const d = DIGITS.indexOf(ch);
         if (d === -1) {

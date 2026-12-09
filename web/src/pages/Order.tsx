@@ -11,6 +11,7 @@ import { explain } from "../lib/explain";
 import { money, shortAddress } from "../lib/format";
 import { useI18n, type Key } from "../lib/i18n";
 import { gsap, prefersReducedMotion, useGSAP } from "../lib/motion";
+import { addCashLink, useOutLink } from "../lib/minipay";
 import { addMoneyLink, cashOutLink, rampCountry } from "../lib/ramps";
 import { useWallet } from "../lib/wallet";
 import { NotFound } from "./NotFound";
@@ -25,6 +26,7 @@ export function Order() {
   const { t, locale } = useI18n();
   const wallet = useWallet();
   const navigate = useNavigate();
+  const out = useOutLink();
   const [state, setState] = useState<{ order: OrderT; payUntil: number | null; config: AppConfig; transfer: boolean } | null>(null);
   const [missing, setMissing] = useState(false);
   const [paying, setPaying] = useState(false);
@@ -148,7 +150,7 @@ export function Order() {
       }
       await load();
     } catch (e) {
-      setError(explain(e, t));
+      setError(explain(e, t, wallet.isMiniPay));
       await load().catch(() => {});
     } finally {
       setPaying(false);
@@ -167,7 +169,7 @@ export function Order() {
       setState(null);
       setMissing(false);
     } catch (e) {
-      setError(explain(e, t));
+      setError(explain(e, t, wallet.isMiniPay));
     } finally {
       setRefreshing(false);
     }
@@ -264,10 +266,15 @@ export function Order() {
                 <p className="order-fine">{t("order.guaranteed", { min: money(order.minOut, tc) })}</p>
                 {direct && wallet.canConnect && !wallet.isMiniPay && !needsCelo && <p className="order-fine">{t("fee.celo")}</p>}
                 {needsCelo && <p className="order-note order-note--problem">{t("fee.noCelo")}</p>}
-                {short !== null && <p className="order-note order-note--problem">{t("order.short", { have: money(held!, f), need: money(short, f) })}</p>}
+                {short !== null && <p className="order-note order-note--problem">{t(wallet.isMiniPay && addCashLink(order.from) ? "minipay.short" : "order.short", { have: money(held!, f), need: money(short, f) })}</p>}
                 {short !== null && rampCountry(order.from) && (
-                  <a className="ramp-link" href={addMoneyLink(order.from, wallet.address)!} target="_blank" rel="noopener">
+                  <a className="ramp-link" href={addMoneyLink(order.from, wallet.address)!} {...out}>
                     {t(`ramp.add.${rampCountry(order.from)}` as Key, { token: f.label })} <Arrow />
+                  </a>
+                )}
+                {short !== null && wallet.isMiniPay && addCashLink(order.from) && (
+                  <a className="ramp-link" href={addCashLink(order.from)!}>
+                    {t("minipay.add", { token: f.label })} <Arrow />
                   </a>
                 )}
               </div>
@@ -296,7 +303,7 @@ export function Order() {
               <p className="ramp-title">{t(`ramp.out.title.${rampCountry(order.to)}` as Key, { token: tc.label })}</p>
               <p className="note">{t(`ramp.out.body.${rampCountry(order.to)}` as Key)}</p>
             </div>
-            <a className="ramp-link" href={cashOutLink(order.to)!} target="_blank" rel="noopener">
+            <a className="ramp-link" href={cashOutLink(order.to)!} {...out}>
               {t("ramp.out.cta")} <Arrow />
             </a>
           </div>
