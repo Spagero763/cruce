@@ -41,7 +41,11 @@ const HELP: Record<Lang, { title: string; lead: string; sections: Section[] }> =
       },
       {
         title: "Can I cash out to a bank account?",
-        body: "In Argentina and Brazil, yes, through Ripio: change into wARS or wBRL, then the order page links you to Ripio, which sells it for pesos (Mercado Pago or bank transfer) or reais (PIX). Ripio checks your ID and needs an account in that country. Cruce itself never sends money to a bank. Elsewhere, use a service that supports your currency and country.",
+        body: (
+          <>
+            Cruce itself never sends money to a bank, but it shows you who does. In Argentina and Brazil that is Ripio: change into wARS or wBRL and the order page links you there for pesos (Mercado Pago or bank transfer) or reais (PIX). In Nigeria, Kenya and Ghana it is Fonbnk, which takes USD₮ and pays a bank account or mobile money. Each provider sets its own rate and decides what ID it asks for. <a href="/cash-out">Cash out</a> has every route.
+          </>
+        ),
       },
       {
         title: "Which wallets work?",
@@ -84,7 +88,11 @@ const HELP: Record<Lang, { title: string; lead: string; sections: Section[] }> =
       },
       {
         title: "¿Puedo retirar a una cuenta bancaria?",
-        body: "En Argentina y Brasil, sí, con Ripio: cambiá a wARS o wBRL y la página de la orden te lleva a Ripio, que los vende por pesos (Mercado Pago o transferencia) o por reales (PIX). Ripio verifica tu identidad y necesita una cuenta en ese país. Cruce nunca envía dinero a un banco. En otros países, usá un servicio que acepte tu moneda y tu país.",
+        body: (
+          <>
+            Cruce nunca envía dinero a un banco, pero te muestra quién lo hace. En Argentina y Brasil es Ripio: cambiá a wARS o wBRL y la página de la orden te lleva ahí para cobrar pesos (Mercado Pago o transferencia) o reales (PIX). En Nigeria, Kenia y Ghana es Fonbnk, que acepta USD₮ y paga a una cuenta bancaria o a dinero móvil. Cada proveedor pone su tasa y decide qué identificación pide. En <a href="/cash-out">Retirar</a> están todas las rutas.
+          </>
+        ),
       },
       {
         title: "¿Qué billeteras funcionan?",
@@ -134,7 +142,11 @@ const HELP: Record<Lang, { title: string; lead: string; sections: Section[] }> =
       },
       {
         title: "Posso sacar para uma conta bancária?",
-        body: "Na Argentina e no Brasil, sim, pela Ripio: troque para wARS ou wBRL e a página do pedido leva você à Ripio, que vende por pesos (Mercado Pago ou transferência) ou por reais (PIX). A Ripio verifica sua identidade e exige uma conta nesse país. O Cruce nunca envia dinheiro a um banco. Em outros países, use um serviço que aceite sua moeda e seu país.",
+        body: (
+          <>
+            O Cruce nunca envia dinheiro a um banco, mas mostra quem envia. Na Argentina e no Brasil é a Ripio: troque para wARS ou wBRL e a página do pedido leva você até lá para receber pesos (Mercado Pago ou transferência) ou reais (PIX). Na Nigéria, no Quênia e em Gana é a Fonbnk, que aceita USD₮ e paga em conta bancária ou dinheiro móvel. Cada provedor define sua taxa e decide qual documento pede. Em <a href="/cash-out">Sacar</a> estão todas as rotas.
+          </>
+        ),
       },
       {
         title: "Quais carteiras funcionam?",

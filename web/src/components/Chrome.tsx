@@ -93,6 +93,7 @@ export function Footer() {
         </div>
         <p className="footer-line">{t("footer.line")}</p>
         <nav className="footer-links">
+          <TLink to="/cash-out">{t("footer.cash")}</TLink>
           <TLink to="/help">{t("footer.help")}</TLink>
           <TLink to="/privacy">{t("footer.privacy")}</TLink>
           <TLink to="/terms">{t("footer.terms")}</TLink>

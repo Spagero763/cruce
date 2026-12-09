@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+import { createCashOut } from "../src/cashout.js";
+
+const answering = (data: unknown, ok = true) => (async () => ({ ok, json: async () => ({ data }) })) as unknown as typeof fetch;
+
+describe("the cash-out map", () => {
+  it("lists every country with a provider link on Celo and reads a comparison rate where one is published", async () => {
+    const countries = await createCashOut(answering("1470.5")).countries();
+    expect(countries.map((c) => c.code)).toEqual(["NG", "KE", "GH", "AR", "BR"]);
+    const ng = countries[0];
+    expect(ng.routes[0].url).toBe("https://pay.fonbnk.com/offramp?network=CELO&asset=USDT&countryIsoCode=NG");
+    expect(ng.reference?.perDollar).toBe(1470.5);
+    const ar = countries[3];
+    expect(ar.routes[0].url).toBe("https://ramp.ripio.com/off-ramp?country=AR&chain=42220&token=WARS");
+    expect(ar.routes[0].accepts).toEqual(["wARS"]);
+    expect(ar.reference).toBeNull();
+  });
+
+  it("shows no comparison rather than a wrong one when the source fails", async () => {
+    const failing = (async () => {
+      throw new Error("down");
+    }) as unknown as typeof fetch;
+    expect((await createCashOut(failing).countries())[0].reference).toBeNull();
+    expect((await createCashOut(answering("nonsense")).countries())[0].reference).toBeNull();
+  });
+});

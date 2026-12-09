@@ -5,6 +5,7 @@ import { Crossing } from "../components/Crossing";
 import { Loading } from "../components/Loading";
 import { Magnetic, Arrow } from "../components/Magnetic";
 import { Rail, type Stop } from "../components/Rail";
+import { TLink } from "../components/Transition";
 import { api, payUrlFor, type AppConfig, type Order as OrderT } from "../lib/api";
 import { explain } from "../lib/explain";
 import { money, shortAddress } from "../lib/format";
@@ -298,6 +299,18 @@ export function Order() {
             <a className="ramp-link" href={cashOutLink(order.to)!} target="_blank" rel="noopener">
               {t("ramp.out.cta")} <Arrow />
             </a>
+          </div>
+        )}
+
+        {order.status === "done" && tc.kind === "dollar" && (
+          <div className="ramp o-reveal">
+            <div>
+              <p className="ramp-title">{t("ramp.usd.title")}</p>
+              <p className="note">{t("ramp.usd.body", { token: tc.label })}</p>
+            </div>
+            <TLink to="/cash-out" className="ramp-link">
+              {t("ramp.usd.cta")} <Arrow />
+            </TLink>
           </div>
         )}
 

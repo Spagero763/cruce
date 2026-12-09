@@ -1,0 +1,178 @@
+.cash .lead { max-width: 52ch; }
+
+.chip--sm {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 0.85rem;
+}
+
+/* The route: what you hold, whether Cruce is needed, who pays you. Each step's bar fills in turn. */
+.cash-steps {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  overflow: hidden;
+}
+
+.cash-step {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 12px;
+  padding: clamp(22px, 2.6vw, 34px);
+  transition: opacity 0.4s var(--ease-out);
+}
+
+.cash-step + .cash-step { border-left: 1px solid var(--line); }
+
+.cash-step::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--cross);
+  transform-origin: left;
+  animation: cash-fill 0.55s var(--ease-out) both;
+}
+
+.cash-step:nth-child(2)::before { animation-delay: 0.3s; }
+.cash-step:nth-child(3)::before { animation-delay: 0.6s; }
+
+@keyframes cash-fill {
+  from { transform: scaleX(0); }
+}
+
+.cash-step h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-1);
+  line-height: 1.1;
+}
+
+.cash-step p {
+  margin: 0;
+  color: var(--muted);
+  max-width: 34ch;
+}
+
+.cash-n {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 0.78rem;
+}
+
+/* Cruce is left out of the route when the provider already takes what you hold. */
+.cash-step.is-skipped::before {
+  background: repeating-linear-gradient(90deg, var(--line) 0 8px, transparent 8px 14px);
+  animation: none;
+}
+
+.cash-step.is-skipped .cash-n {
+  background: none;
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.cash-step.is-skipped h2 { color: var(--muted); }
+
+.cash-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cash-facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(20px, 3vw, 40px);
+  margin: 40px 0 0;
+}
+
+.cash-facts dt {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cash-facts dd {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+}
+
+.cash-facts strong {
+  font-size: var(--step-1);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.cash-facts span {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.cash-note {
+  margin-top: 36px;
+  max-width: 70ch;
+}
+
+.cash-dev {
+  margin-top: clamp(56px, 8vw, 96px);
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.cash-dev h2 {
+  margin: 0 0 12px;
+  font-size: var(--step-2);
+}
+
+.cash-dev p {
+  margin: 0 0 18px;
+  color: var(--muted);
+  max-width: 58ch;
+}
+
+.cash-dev a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.88rem;
+}
+
+.cash-dev a:hover { border-color: var(--fg); }
+
+@media (max-width: 900px) {
+  .cash-steps { grid-template-columns: 1fr; }
+  .cash-step + .cash-step { border-left: 0; border-top: 1px solid var(--line); }
+  .cash-step p { max-width: none; }
+  .cash-facts { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 520px) {
+  .cash-facts { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cash-step::before { animation: none; }
+}

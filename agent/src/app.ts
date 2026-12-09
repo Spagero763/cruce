@@ -11,6 +11,7 @@ import type { Availability } from "./availability.js";
 import { CURRENCIES, ENABLED, isCurrency, type CurrencyCode } from "./currencies.js";
 import type { Order, OrderEvent, Store } from "./db.js";
 import { RUNNING, type Engine } from "./engine.js";
+import { createCashOut } from "./cashout.js";
 import { applyPayment, checkDirect, CONVERT_ROUTE, convertOrderId, createPayments, parseConvert, PAY_ROUTE } from "./payments.js";
 import type { Rates, Reference } from "./rates.js";
 import { NoRoute, price, priceForOutput, type Venues } from "./router.js";
@@ -70,6 +71,7 @@ export function compare(ref: Reference, from: CurrencyCode, to: CurrencyCode, am
 
 export function createApp(cfg: Config, store: Store, chain: Chain, venues: Venues, rates: Rates, engine: Engine, availability: Availability, worker?: Worker) {
   const app = new Hono();
+  const cashOut = createCashOut();
   const { server, routes } = createPayments(cfg, store, chain, engine);
 
   app.use("*", cors({ origin: "*", exposeHeaders: ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE", "X-PAYMENT-RESPONSE"] }));
@@ -282,6 +284,11 @@ export function createApp(cfg: Config, store: Store, chain: Chain, venues: Venue
   app.get("/api/rates", async (c) => {
     c.header("cache-control", "public, s-maxage=60, stale-while-revalidate=600");
     return c.json(await rates.reference());
+  });
+
+  app.get("/api/cashout", async (c) => {
+    c.header("cache-control", "public, s-maxage=120, stale-while-revalidate=600");
+    return c.json({ countries: await cashOut.countries() });
   });
 
   // Anyone can send conversions and keep part of the fee. One signature registers a payout address.

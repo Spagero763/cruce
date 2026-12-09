@@ -7,6 +7,7 @@ import { TransitionProvider } from "./components/Transition";
 import { I18nProvider } from "./lib/i18n";
 import { ScrollTrigger, startSmoothScroll } from "./lib/motion";
 import { WalletProvider } from "./lib/wallet";
+import { cashOutTitle } from "./lib/titles";
 import { Landing } from "./pages/Landing";
 import { NotFound } from "./pages/NotFound";
 import "./styles/base.css";
@@ -14,6 +15,7 @@ import "./styles/base.css";
 const Order = lazy(() => import("./pages/Order").then((m) => ({ default: m.Order })));
 const Me = lazy(() => import("./pages/Me").then((m) => ({ default: m.Me })));
 const Developers = lazy(() => import("./pages/Developers").then((m) => ({ default: m.Developers })));
+const CashOut = lazy(() => import("./pages/CashOut").then((m) => ({ default: m.CashOut })));
 const Help = lazy(() => import("./pages/Docs").then((m) => ({ default: m.Help })));
 const Privacy = lazy(() => import("./pages/Docs").then((m) => ({ default: m.Privacy })));
 const Terms = lazy(() => import("./pages/Docs").then((m) => ({ default: m.Terms })));
@@ -27,6 +29,7 @@ const TITLES: Record<string, string> = {
   "/terms": "Terms · Cruce",
 };
 const WITH_FOOTER = ["/", "/help", "/privacy", "/terms"];
+const CASH = "/cash-out";
 
 function Shell() {
   const { pathname, hash } = useLocation();
@@ -38,7 +41,7 @@ function Shell() {
   useEffect(() => {
     requestAnimationFrame(() => ScrollTrigger.refresh());
     if (hash) document.querySelector(hash)?.scrollIntoView();
-    document.title = TITLES[pathname] ?? (pathname.startsWith("/o/") ? "Your conversion · Cruce" : "Cruce");
+    document.title = TITLES[pathname] ?? (pathname.startsWith(CASH) ? cashOutTitle(pathname.split("/")[2]) : pathname.startsWith("/o/") ? "Your conversion · Cruce" : "Cruce");
   }, [pathname, hash]);
 
   return (
@@ -51,6 +54,7 @@ function Shell() {
             <Route path="/o/:id" element={<Order />} />
             <Route path="/me" element={<Me />} />
             <Route path="/developers" element={<Developers />} />
+            <Route path="/cash-out/:country?" element={<CashOut />} />
             <Route path="/help" element={<Help />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
@@ -58,7 +62,7 @@ function Shell() {
           </Routes>
         </Suspense>
       </main>
-      {WITH_FOOTER.includes(pathname) && <Footer />}
+      {(WITH_FOOTER.includes(pathname) || pathname.startsWith(CASH)) && <Footer />}
       <div className="grain" aria-hidden />
     </>
   );

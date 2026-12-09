@@ -16,6 +16,16 @@ export interface Currency {
   permit?: false;
 }
 
+export type CashOutMethod = "bank" | "mobile_money" | "mercado_pago" | "pix" | "airtime";
+
+export interface CashOutCountry {
+  code: string;
+  name: string;
+  currency: string;
+  routes: { provider: string; url: string; accepts: string[]; methods: CashOutMethod[]; limits: { min: number; max: number } | null; docs: string; checked: string }[];
+  reference: { perDollar: number; source: string; at: number } | null;
+}
+
 export interface AppConfig {
   chainId: number;
   network: "mainnet" | "testnet";
@@ -135,6 +145,7 @@ let configPromise: Promise<AppConfig> | null = null;
 export const api = {
   config: () => (configPromise ??= req<AppConfig>("/api/config")),
   activity: () => req<Activity>("/api/activity"),
+  cashOut: () => req<{ countries: CashOutCountry[] }>("/api/cashout"),
   nonce: (address: string) => req<{ nonce: string }>(`/api/auth/nonce/${address}`),
   quote: (from: string, to: string, amount: string, partner?: string | null, signal?: AbortSignal) =>
     req<{ quote: Quote; compare: Compare | null }>(`/api/quote?${new URLSearchParams({ from, to, amount, ...(partner ? { partner } : {}) })}`, { signal }),

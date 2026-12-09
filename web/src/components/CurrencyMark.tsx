@@ -95,6 +95,25 @@ export function CurrencyMark({ code }: { code: string }) {
           <rect x="10.67" width="5.33" height="16" fill="#008751" />
         </Clip>
       );
+    case "KES":
+      return (
+        <Clip>
+          <rect width="16" height="16" fill="#fff" />
+          <rect width="16" height="4.6" fill="#000" />
+          <rect y="5.6" width="16" height="4.8" fill="#bb0000" />
+          <rect y="11.4" width="16" height="4.6" fill="#006600" />
+          <ellipse cx={R} cy={R} rx="1.7" ry="3.6" fill="#bb0000" stroke="#fff" strokeWidth="0.6" />
+        </Clip>
+      );
+    case "GHS":
+      return (
+        <Clip>
+          <rect width="16" height="5.33" fill="#ce1126" />
+          <rect y="5.33" width="16" height="5.34" fill="#fcd116" />
+          <rect y="10.67" width="16" height="5.33" fill="#006b3f" />
+          <path d="M8 5.7l.62 1.72h1.82l-1.47 1.07.56 1.74L8 9.16 6.47 10.23l.56-1.74-1.47-1.07h1.82z" fill="#000" />
+        </Clip>
+      );
     case "USAT":
       return (
         <Clip>
