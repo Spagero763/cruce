@@ -118,6 +118,8 @@ export function Order() {
   const cur = (code: string) => config.currencies.find((c) => c.code === code)!;
   const f = cur(order.from);
   const tc = cur(order.to);
+  // Your own wallet is named as yours; an address is only spelled out when it is someone else's.
+  const who = (a: string) => (wallet.address && a.toLowerCase() === wallet.address.toLowerCase() ? t("order.you") : shortAddress(a));
   const expired = order.status === "awaiting_payment" && left === 0 && state.payUntil !== null;
   const short = held !== null && held < BigInt(order.amountIn) ? BigInt(order.amountIn) - held : null;
   const direct = f.payIn === false || state.transfer || noPermit;
@@ -216,7 +218,7 @@ export function Order() {
         <div className="order-big o-reveal">
           <p className="eyebrow">{order.status === "done" ? t("order.done.title") : t("cv.get.me")}</p>
           <span className="display">{money(order.out ?? order.estOut, tc)}</span>
-          {order.recipient && <span className="note mono">{t("order.done.to", { to: shortAddress(order.recipient) })}</span>}
+          {order.recipient && <span className="note mono">{t("order.done.to", { to: who(order.recipient) })}</span>}
         </div>
       </div>
 
@@ -244,7 +246,7 @@ export function Order() {
               {order.recipient && (
                 <div className="order-line">
                   <span>{t("order.to")}</span>
-                  <span className="mono">{shortAddress(order.recipient)}</span>
+                  <span className="mono">{who(order.recipient)}</span>
                 </div>
               )}
             </div>
@@ -291,7 +293,7 @@ export function Order() {
             <p className="eyebrow">{t("order.done.title")}</p>
             <span className="display">{money(order.out ?? order.estOut, tc)}</span>
             <p className="note">
-              {order.recipient && t("order.done.to", { to: shortAddress(order.recipient) })}
+              {order.recipient && t("order.done.to", { to: who(order.recipient) })}
               {counterparties > 0 && ` · ${t("order.done.makers", { n: counterparties })}`}
             </p>
           </div>
