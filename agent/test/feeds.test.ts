@@ -46,3 +46,35 @@ describe("street rates bought from another agent", () => {
     expect(await store.getRate("street:IDR")).toBeNull();
   });
 });
+
+describe("the naira street rate read from Paycrest", () => {
+  const feeds = (ngn: number, paycrest: unknown) =>
+    (async (url: string | URL | Request) => {
+      const u = String(url);
+      if (u.includes("open.er-api.com")) return Response.json({ rates: { NGN: ngn, BRL: 5.7 } });
+      if (u.includes("paycrest")) return Response.json(paycrest);
+      return Response.json(null);
+    }) as typeof fetch;
+
+  it("stands beside the official rate, so a venue at the market price is not called far from it", async () => {
+    const store = await memoryStore();
+    const ref = await createRates(store, noBrowser, feeds(1364.29, { status: "success", data: "1472.62" }), quiet).reference();
+    expect(ref.fiats.NGN).toMatchObject({ official: 1364.29, street: 1472.62 });
+    expect(ref.perUsd.NGN).toBe(1472.62);
+  });
+
+  it("is left out when it is nowhere near the official rate, or missing", async () => {
+    for (const body of [{ data: "14726.2" }, { data: "0" }, { status: "error" }]) {
+      const store = await memoryStore();
+      const ref = await createRates(store, noBrowser, feeds(1364.29, body), quiet).reference();
+      expect(ref.fiats.NGN).toMatchObject({ official: 1364.29, street: null });
+    }
+  });
+
+  it("never replaces a rate that was paid for", async () => {
+    const store = await memoryStore();
+    await store.setRate("street:NGN", { value: 1480, source: "naira" });
+    const ref = await createRates(store, noBrowser, feeds(1364.29, { data: "1472.62" }), quiet).reference();
+    expect(ref.fiats.NGN.street).toBe(1480);
+  });
+});

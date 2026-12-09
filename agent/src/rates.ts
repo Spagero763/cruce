@@ -74,6 +74,15 @@ export function createRates(store: Store, buy: Buy, fetchFn: typeof fetch = fetc
       const br = await fetchFn("https://economia.awesomeapi.com.br/json/last/USD-BRLT", { signal: AbortSignal.timeout(8_000) }).then((r) => r.json()).catch(() => null);
       const turismo = Number((br as { USDBRLT?: { ask?: string } } | null)?.USDBRLT?.ask);
       if (turismo > 0 && !(await store.getRate(`street:BRL`))) await store.setRate("street:BRL", { value: turismo, source: "awesomeapi" });
+      // The official naira sits several percent under what a dollar fetches in Nigeria. Paycrest
+      // publishes what its network pays into a bank account per USD₮ on Celo, which is that rate.
+      // A number far from the official one is a broken feed, not a market, so it is left out.
+      const ng = await fetchFn("https://api.paycrest.io/v1/rates/USDT/100/NGN?network=celo", { signal: AbortSignal.timeout(8_000) }).then((r) => r.json()).catch(() => null);
+      const paid = Number((ng as { data?: string } | null)?.data);
+      const held = await store.getRate<{ source?: string }>("street:NGN");
+      if (rates.NGN && paid > rates.NGN * 0.8 && paid < rates.NGN * 1.25 && (!held || held.value.source === "paycrest")) {
+        await store.setRate("street:NGN", { value: paid, source: "paycrest" });
+      }
       if (Object.keys(rates).length) await store.setRate("official", rates);
       return rates;
     } catch (err) {
@@ -94,7 +103,9 @@ export function createRates(store: Store, buy: Buy, fetchFn: typeof fetch = fetc
   return {
     /** Street rate where known, official otherwise. Never throws; an empty reference just disables the drift check. */
     async reference(): Promise<Reference> {
-      const [off, st] = await Promise.all([official(), street()]);
+      // In this order: reading the official feeds is also what refreshes some of the street rates.
+      const off = await official();
+      const st = await street();
       const fiats: Record<string, FiatRef> = {};
       const perUsd: Record<string, number> = { USD: 1 };
       for (const f of FIATS) {
@@ -111,8 +122,9 @@ export function createRates(store: Store, buy: Buy, fetchFn: typeof fetch = fetc
     async refreshStreet(): Promise<number> {
       let read = 0;
       for (const f of feeds) {
-        const r = await store.getRate(`street:${f.fiat}`);
-        if (r && Date.now() - r.at < f.everyMs) continue;
+        // A free reading under the same name doesn't count as this feed's own.
+        const r = await store.getRate<{ source?: string }>(`street:${f.fiat}`);
+        if (r && r.value.source === f.source && Date.now() - r.at < f.everyMs) continue;
         try {
           const value = await f.read();
           if (value && Number.isFinite(value) && value > 0) {
