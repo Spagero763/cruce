@@ -41,6 +41,16 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://usecruce.xyz/cash-out/mexico</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://usecruce.xyz/cash-out/colombia</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://usecruce.xyz/help</loc>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>

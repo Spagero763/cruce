@@ -16,11 +16,11 @@ export interface Currency {
   permit?: false;
 }
 
-export type CashOutMethod = "bank" | "mobile_money" | "mercado_pago" | "pix" | "airtime";
+export type CashOutMethod = "bank" | "mobile_money" | "mercado_pago" | "pix" | "airtime" | "spei" | "bre_b";
 
 export interface CashOutAnswer {
   code: string;
-  basis: "docs" | "seen" | "unknown";
+  basis: "docs" | "stated" | "seen" | "unknown";
   text: string;
 }
 
@@ -28,7 +28,7 @@ export interface CashOutCountry {
   code: string;
   name: string;
   currency: string;
-  routes: { provider: string; url: string; accepts: string[]; methods: CashOutMethod[]; limits: { min: number; max: number } | null; docs: string; checked: string; reached?: "landing" | "first_screen" | "identity_check"; answers?: { id: CashOutAnswer; failed: CashOutAnswer; time: CashOutAnswer } }[];
+  routes: { provider: string; url: string; accepts: string[]; methods: CashOutMethod[]; limits: { min: number; max: number } | null; docs: string; checked: string; reached?: "landing" | "menu" | "first_screen" | "identity_check"; answers?: { id: CashOutAnswer; failed: CashOutAnswer; time: CashOutAnswer } }[];
   reference: { perDollar: number; source: string; at: number } | null;
 }
 

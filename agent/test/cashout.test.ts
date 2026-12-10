@@ -6,7 +6,7 @@ const answering = (data: unknown, ok = true) => (async () => ({ ok, json: async 
 describe("the cash-out map", () => {
   it("lists every country with a provider link on Celo and reads a comparison rate where one is published", async () => {
     const countries = await createCashOut(answering("1470.5")).countries();
-    expect(countries.map((c) => c.code)).toEqual(["NG", "KE", "GH", "AR", "BR"]);
+    expect(countries.map((c) => c.code)).toEqual(["NG", "KE", "GH", "AR", "BR", "MX", "CO"]);
     const ng = countries[0];
     expect(ng.routes[0].url).toBe("https://pay.fonbnk.com/offramp?network=CELO&asset=USDT&countryIsoCode=NG");
     expect(ng.reference?.perDollar).toBe(1470.5);
@@ -24,6 +24,9 @@ describe("the cash-out map", () => {
     expect(Object.values(ng).map((a) => a.basis)).toEqual(["docs", "docs", "docs"]);
     expect(br.id.basis).toBe("seen");
     expect([ar.id, ar.failed, ar.time, br.failed, br.time].map((a) => a.basis)).toEqual(Array(5).fill("unknown"));
+    const mx = countries[5].routes[0];
+    expect(mx).toMatchObject({ provider: "Cop By", reached: "menu", accepts: ["USDC", "USDT"], methods: ["spei"] });
+    expect([mx.answers.id.basis, mx.answers.failed.basis, mx.answers.time.basis]).toEqual(["unknown", "stated", "unknown"]);
   });
 
   it("shows no comparison rather than a wrong one when the source fails", async () => {

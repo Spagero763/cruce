@@ -9,14 +9,16 @@ import "./app.css";
 import "./CashOut.css";
 
 // The address names the country, so a link to one country can be shared and found by search.
-const SLUGS: Record<string, string> = { NG: "nigeria", KE: "kenya", GH: "ghana", AR: "argentina", BR: "brazil" };
-const FLAG: Record<string, string> = { NG: "cNGN", KE: "KES", GH: "GHS", AR: "wARS", BR: "wBRL" };
+const SLUGS: Record<string, string> = { NG: "nigeria", KE: "kenya", GH: "ghana", AR: "argentina", BR: "brazil", MX: "mexico", CO: "colombia" };
+const FLAG: Record<string, string> = { NG: "cNGN", KE: "KES", GH: "GHS", AR: "wARS", BR: "wBRL", MX: "wMXN", CO: "wCOP" };
 const METHOD: Record<CashOutMethod, Key> = {
   bank: "cash.method.bank",
   mobile_money: "cash.method.mobile_money",
   mercado_pago: "cash.method.mercado_pago",
   pix: "cash.method.pix",
   airtime: "cash.method.airtime",
+  spei: "cash.method.spei",
+  bre_b: "cash.method.bre_b",
 };
 
 const ANSWER: Record<string, Key> = {
@@ -24,6 +26,8 @@ const ANSWER: Record<string, Key> = {
   fonbnk_failed: "cash.ans.fonbnk_failed",
   fonbnk_time: "cash.ans.fonbnk_time",
   ripio_id: "cash.ans.ripio_id",
+  copby_failed: "cash.ans.copby_failed",
+  copby_breb_time: "cash.ans.copby_breb_time",
   unknown: "cash.ans.unknown",
 };
 const ASKED = [
@@ -31,7 +35,8 @@ const ASKED = [
   ["failed", "cash.ask.failed"],
   ["time", "cash.ask.time"],
 ] as const;
-const CHECKED: Record<string, Key> = { first_screen: "cash.checked.firstScreen", identity_check: "cash.checked.identity" };
+const BASIS: Record<string, Key> = { docs: "cash.basis.docs", stated: "cash.basis.stated", seen: "cash.basis.seen" };
+const CHECKED: Record<string, Key> = { menu: "cash.checked.menu", first_screen: "cash.checked.firstScreen", identity_check: "cash.checked.identity" };
 
 export function CashOut() {
   const { t, locale } = useI18n();
@@ -195,7 +200,7 @@ export function CashOut() {
                     <dt>{t(title)}</dt>
                     <dd>
                       <span>{ANSWER[answer.code] ? t(ANSWER[answer.code], { provider: route.provider }) : answer.text}</span>
-                      {answer.basis !== "unknown" && <em className="cash-basis">{t(answer.basis === "seen" ? "cash.basis.seen" : "cash.basis.docs", { provider: route.provider })}</em>}
+                      {BASIS[answer.basis] && <em className="cash-basis">{t(BASIS[answer.basis], { provider: route.provider })}</em>}
                     </dd>
                   </div>
                 );
