@@ -41,6 +41,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     /** Per-order ceiling and floor, in dollars of the hub leg. */
     maxOrderUsd: Number(env.MAX_ORDER_USD ?? 200),
     minOrderUsd: Number(env.MIN_ORDER_USD ?? 2),
+    /** Money sent as a link: the most one link may carry, and how long it can wait to be collected. */
+    linkMaxUsd: Number(env.LINK_MAX_USD ?? 50),
+    linkDays: Number(env.LINK_DAYS ?? 7),
     /** Paying an agent's service: smaller orders allowed, with a fixed part of the fee that covers gas. */
     minPayUsd: Number(env.MIN_PAY_USD ?? 0.01),
     payFlatUsd: Number(env.PAY_FLAT_USD ?? 0.02),

@@ -11,6 +11,8 @@ import type { Availability } from "./availability.js";
 import { CURRENCIES, ENABLED, isCurrency, type CurrencyCode } from "./currencies.js";
 import type { Order, OrderEvent, Store } from "./db.js";
 import { RUNNING, type Engine } from "./engine.js";
+import { HttpError } from "./http.js";
+import { claimBody, createLinks, newLink, previewPage } from "./links.js";
 import { createCashOut } from "./cashout.js";
 import { applyPayment, checkDirect, CONVERT_ROUTE, convertOrderId, createPayments, parseConvert, PAY_ROUTE } from "./payments.js";
 import type { Rates, Reference } from "./rates.js";
@@ -20,15 +22,6 @@ import type { createWorker } from "./worker.js";
 
 const signed = z.object({ address: z.string(), nonce: z.string(), signature: z.string().startsWith("0x") });
 const withAuth = <T extends z.ZodRawShape>(shape: T) => z.object({ ...shape, auth: signed });
-
-class HttpError extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
 
 const FOLDED_EVENTS = new Set(["retry"]);
 
@@ -73,6 +66,7 @@ export function createApp(cfg: Config, store: Store, chain: Chain, venues: Venue
   const app = new Hono();
   const cashOut = createCashOut();
   const { server, routes } = createPayments(cfg, store, chain, engine);
+  const links = createLinks(cfg, store, chain, venues, rates, engine, availability);
 
   app.use("*", cors({ origin: "*", exposeHeaders: ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE", "X-PAYMENT-RESPONSE"] }));
   app.onError((err, c) => {
@@ -106,7 +100,7 @@ export function createApp(cfg: Config, store: Store, chain: Chain, venues: Venue
       agent: chain.address,
       agentId: cfg.agentId?.toString() ?? null,
       currencies: await availability.currencies(),
-      limits: { minUsd: cfg.minOrderUsd, maxUsd: cfg.maxOrderUsd, feeBps: cfg.feeBps, partnerBps: cfg.partnerBps, quoteSeconds: cfg.quoteTtlMs / 1000, slippageBps: cfg.slippageBps },
+      limits: { minUsd: cfg.minOrderUsd, maxUsd: cfg.maxOrderUsd, feeBps: cfg.feeBps, partnerBps: cfg.partnerBps, quoteSeconds: cfg.quoteTtlMs / 1000, slippageBps: cfg.slippageBps, linkMaxUsd: cfg.linkMaxUsd, linkDays: cfg.linkDays },
     });
   });
 
@@ -289,6 +283,49 @@ export function createApp(cfg: Config, store: Store, chain: Chain, venues: Venue
   app.get("/api/cashout", async (c) => {
     c.header("cache-control", "public, s-maxage=120, stale-while-revalidate=600");
     return c.json({ countries: await cashOut.countries() });
+  });
+
+  // Money sent as a link. Making one moves nothing; collecting it converts and pays in one go.
+  app.post("/api/links", async (c) => {
+    await limit(`link:${ip(c)}`, 30, 3_600_000);
+    const body = newLink.parse(await c.req.json());
+    await limit(`link-from:${body.from.toLowerCase()}`, 40, 86_400_000);
+    const link = await links.create(body);
+    return c.json({ link: await links.view(link.id) });
+  });
+
+  app.get("/api/links/:id", async (c) => {
+    c.header("cache-control", "no-store");
+    await limit(`link-view:${ip(c)}`, 240, 60_000);
+    return c.json({ link: await links.view(c.req.param("id")) });
+  });
+
+  app.post("/api/links/:id/claim", async (c) => {
+    await limit(`link-claim:${ip(c)}`, 30, 3_600_000);
+    const order = await links.claim(c.req.param("id"), claimBody.parse(await c.req.json()));
+    return c.json({ order: publicOrder(order) });
+  });
+
+  app.post("/api/links/:id/cancel", async (c) => {
+    await limit(`link-cancel:${ip(c)}`, 60, 3_600_000);
+    const { secret } = z.object({ secret: z.string().min(16).max(64) }).parse(await c.req.json());
+    await links.cancel(c.req.param("id"), secret);
+    return c.json({ link: await links.view(c.req.param("id")) });
+  });
+
+  // Chat apps fetch a shared link to draw its preview. They are sent here and get the site's own
+  // page with the note's title on it, so a person who lands here too still gets the working page.
+  let shell: Promise<string> | null = null;
+  app.get("/l/:id", async (c) => {
+    shell ??= fetch(`${cfg.publicUrl}/index.html`)
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error("the page didn't load"))))
+      .catch((err) => {
+        shell = null;
+        throw err;
+      });
+    const note = await links.view(c.req.param("id")).catch(() => null);
+    const page = await shell;
+    return c.html(note ? previewPage(page, note, `${cfg.publicUrl}/l/${note.id}`) : page);
   });
 
   // Anyone can send conversions and keep part of the fee. One signature registers a payout address.

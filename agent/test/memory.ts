@@ -13,6 +13,6 @@ async function start(): Promise<Db> {
 /** A real Postgres running in-process, emptied for each caller. One instance per test file. */
 export async function memoryStore(): Promise<Store> {
   const db = await (shared ??= start());
-  await db.query("truncate hits, locks, nonces, rates, partners, quotes, orders, events, orphans, buy_calls restart identity cascade");
+  await db.query("truncate hits, locks, nonces, rates, partners, quotes, orders, events, orphans, buy_calls, links restart identity cascade");
   return new Store(db);
 }

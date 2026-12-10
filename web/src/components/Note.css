@@ -1,0 +1,309 @@
+.bn-stage {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  perspective: 1400px;
+  container-type: inline-size;
+  --inked: 1;
+}
+
+.bn-tilt,
+.bn {
+  transform-style: preserve-3d;
+}
+
+.bn {
+  position: relative;
+  aspect-ratio: 600 / 348;
+}
+
+.bn-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid color-mix(in oklab, var(--ink) 16%, transparent);
+  box-shadow: 0 34px 60px -34px rgba(14, 15, 12, 0.55), 0 10px 20px -14px rgba(14, 15, 12, 0.3);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* The printed frame every note has, a hair inside the cut edge. */
+.bn-face::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid color-mix(in oklab, var(--cross) 30%, transparent);
+  border-radius: 7px;
+  pointer-events: none;
+}
+
+.bn-back {
+  transform: rotateY(180deg);
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.bn-back::after { border-color: color-mix(in oklab, var(--paper) 22%, transparent); }
+
+.bn-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bn-ring {
+  fill: none;
+  stroke: var(--cross);
+  stroke-width: 0.75;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--inked));
+  transition: stroke-dashoffset 1.5s var(--ease-out) calc(var(--i) * 45ms);
+  animation: bn-engrave 1.7s var(--ease-out) calc(var(--i) * 45ms) backwards;
+}
+.bn-ring--a { opacity: 0.6; }
+.bn-ring--b { opacity: 0.42; }
+.bn-ring--c { opacity: 0.6; }
+
+@keyframes bn-engrave {
+  from { stroke-dashoffset: 1; }
+}
+
+.bn-back .bn-ring { stroke: var(--paper); }
+.bn-back .bn-ring--a { stroke: var(--cross); opacity: 0.95; }
+.bn-back .bn-ring--b { opacity: 0.22; }
+.bn-back .bn-ring--c { opacity: 0.3; }
+
+.bn-micro {
+  font-family: var(--font-mono);
+  font-size: 6.4px;
+  fill: var(--cross);
+  opacity: 0.7;
+}
+
+.bn-medal-disc {
+  fill: var(--card);
+  stroke: color-mix(in oklab, var(--cross) 45%, transparent);
+  stroke-width: 0.8;
+}
+
+/* The one strip of colour: amber while it waits, blue while it moves, green once it has landed. */
+.bn-tone {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  bottom: 16px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--waiting);
+  transition: background 0.7s var(--ease-out);
+}
+[data-tone="moving"] .bn-tone { background: var(--cross); }
+[data-tone="landed"] .bn-tone { background: var(--landed); }
+[data-tone="problem"] .bn-tone { background: var(--problem); }
+
+.bn-body {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 4.4cqw 5cqw 4.2cqw 8cqw;
+}
+.bn-body--back { padding-left: 6.4cqw; }
+
+.bn-top,
+.bn-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bn-top { align-items: center; justify-content: flex-start; }
+
+/* Small print that sits over the engraving gets a clear plate, the way a serial does on a real note. */
+.bn-plate {
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: var(--card);
+  border: 1px solid color-mix(in oklab, var(--cross) 30%, transparent);
+}
+
+.bn-logo {
+  width: clamp(22px, 6cqw, 32px);
+  overflow: visible;
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.bn-logo path:first-child { stroke: var(--cross); }
+.bn-logo path:last-child { stroke: currentColor; }
+
+.bn-serial,
+.bn-until {
+  font-size: clamp(0.66rem, 2.2cqw, 0.78rem);
+  letter-spacing: 0.04em;
+}
+.bn-serial { color: var(--cross-deep); }
+.bn-until { color: color-mix(in oklab, currentColor 66%, transparent); }
+.bn-front .bn-until { color: var(--ink); }
+
+.bn-value {
+  align-self: center;
+  display: grid;
+  justify-items: start;
+  gap: 0.9cqw;
+  max-width: 60%;
+}
+
+.bn-label {
+  font-size: clamp(0.72rem, 2.5cqw, 0.9rem);
+  color: color-mix(in oklab, currentColor 60%, transparent);
+}
+
+.bn-amount {
+  font-size: clamp(2rem, min(16cqw, calc(98cqw / var(--len, 8))), 5.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.bn-amount--none { color: color-mix(in oklab, var(--ink) 30%, transparent); }
+
+.bn-denom {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1rem, 4cqw, 1.45rem);
+  line-height: 1.1;
+  color: var(--cross);
+  animation: bn-rise 0.6s var(--ease-out) both;
+}
+
+.bn-sub {
+  white-space: nowrap;
+  font-size: clamp(0.7rem, 2.4cqw, 0.85rem);
+  color: color-mix(in oklab, var(--ink) 58%, transparent);
+}
+
+@keyframes bn-rise {
+  from { opacity: 0; transform: translateY(0.5em); }
+}
+
+.bn-sign {
+  position: relative;
+  display: grid;
+  min-width: 34%;
+  max-width: 58%;
+}
+
+.bn-name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.05rem, 4.4cqw, 1.6rem);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.35;
+  transition: opacity 0.6s var(--ease-out);
+}
+.is-signed .bn-name { opacity: 1; }
+
+.bn-flourish {
+  width: 100%;
+  height: 9px;
+  overflow: visible;
+  margin-top: -2px;
+}
+.bn-flourish path {
+  fill: none;
+  stroke: var(--cross);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.9s var(--ease-in-out);
+}
+.is-signed .bn-flourish path { stroke-dashoffset: 0; }
+
+.bn-cap {
+  font-size: clamp(0.66rem, 2.1cqw, 0.75rem);
+  color: color-mix(in oklab, var(--ink) 56%, transparent);
+}
+
+/* Pressed on once the money has landed: a sticker in the landed green, slightly off square. */
+.bn-stamp {
+  position: absolute;
+  right: 6cqw;
+  bottom: 7cqw;
+  padding: 0.35em 0.7em 0.4em;
+  border-radius: 8px;
+  background: var(--landed);
+  color: var(--ink);
+  font-size: clamp(1.05rem, 4.6cqw, 1.7rem);
+  line-height: 1;
+  rotate: -7deg;
+  box-shadow: 0 10px 18px -12px rgba(14, 15, 12, 0.6);
+  animation: bn-stamp 0.8s cubic-bezier(0.3, 0, 0.2, 1.18) both;
+}
+[data-tone="problem"] .bn-stamp { background: var(--problem); }
+
+@keyframes bn-stamp {
+  from { opacity: 0; transform: scale(1.9); }
+  55% { opacity: 1; transform: scale(0.95); }
+}
+
+.bn-back-main {
+  align-self: center;
+  display: grid;
+  gap: 2.4cqw;
+  max-width: 74%;
+}
+
+.bn-back-title {
+  font-size: clamp(1.7rem, 9.4cqw, 3.5rem);
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.bn-words {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1rem, 4cqw, 1.4rem);
+  line-height: 1.2;
+  color: color-mix(in oklab, var(--paper) 78%, var(--ink));
+  overflow-wrap: anywhere;
+}
+
+.bn-open {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 12px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 560px) {
+  .bn { aspect-ratio: 600 / 384; }
+  .bn-ring { stroke-width: 1; }
+  .bn-micro { opacity: 0.55; }
+}
+
+.in-minipay .bn { aspect-ratio: 600 / 410; }
+
+.in-minipay .bn-label,
+.in-minipay .bn-sub,
+.in-minipay .bn-cap,
+.in-minipay .bn-serial,
+.in-minipay .bn-until {
+  font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bn-ring, .bn-denom, .bn-stamp { animation: none; }
+}
+
+.in-minipay .bn-micro { display: none; }

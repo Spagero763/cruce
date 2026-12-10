@@ -105,6 +105,28 @@ export interface BuyCall {
   at: number;
 }
 
+export type LinkStatus = "open" | "claiming" | "claimed" | "cancelled";
+
+/**
+ * Money someone means to give: a signed permission to move it from their wallet, and the hash of
+ * a secret only the link carries. Nothing is held; the money moves when the link is collected.
+ */
+export interface Link {
+  id: string;
+  secretHash: string;
+  token: CurrencyCode;
+  amount: string;
+  sender: string;
+  name: string | null;
+  note: string | null;
+  auth: { validAfter: string; validBefore: string; nonce: string; signature: string } | null;
+  status: LinkStatus;
+  orderId: string | null;
+  createdAt: number;
+  expiresAt: number;
+  updatedAt: number;
+}
+
 export const SCHEMA = `
 create table if not exists hits (
   key text primary key,
@@ -213,10 +235,42 @@ create table if not exists buy_calls (
   tx text,
   at bigint not null
 );
+create table if not exists links (
+  id text primary key,
+  secret_hash text not null,
+  token text not null,
+  amount text not null,
+  sender text not null,
+  name text,
+  note text,
+  auth text,
+  status text not null,
+  order_id text,
+  created_at bigint not null,
+  expires_at bigint not null,
+  updated_at bigint not null
+);
+create index if not exists links_sender on links(sender, status);
 `;
 
 const json = (v: unknown) => (typeof v === "string" ? JSON.parse(v) : v);
 const str = (v: unknown) => (v == null ? null : String(v));
+
+const toLink = (r: Row): Link => ({
+  id: r.id as string,
+  secretHash: r.secret_hash as string,
+  token: r.token as CurrencyCode,
+  amount: r.amount as string,
+  sender: r.sender as string,
+  name: str(r.name),
+  note: str(r.note),
+  auth: r.auth ? json(r.auth) : null,
+  status: r.status as LinkStatus,
+  orderId: str(r.order_id),
+  createdAt: Number(r.created_at),
+  expiresAt: Number(r.expires_at),
+  updatedAt: Number(r.updated_at),
+});
 
 const toQuote = (r: Row): Quote => ({
   id: r.id as string,
@@ -366,6 +420,37 @@ export class Store {
       JSON.stringify(value),
       Date.now(),
     ]);
+  }
+
+  async createLink(l: Pick<Link, "id" | "secretHash" | "token" | "amount" | "sender" | "name" | "note" | "expiresAt"> & { auth: NonNullable<Link["auth"]> }): Promise<Link> {
+    const now = Date.now();
+    await this.db.query(
+      `insert into links (id, secret_hash, token, amount, sender, name, note, auth, status, created_at, expires_at, updated_at)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, 'open', $9, $10, $9)`,
+      [l.id, l.secretHash, l.token, l.amount, l.sender.toLowerCase(), l.name, l.note, JSON.stringify(l.auth), now, l.expiresAt],
+    );
+    return (await this.link(l.id))!;
+  }
+
+  async link(id: string): Promise<Link | null> {
+    const [r] = await this.db.query("select * from links where id = $1", [id]);
+    return r ? toLink(r) : null;
+  }
+
+  /** Moves a link from one state to another in one step, so two people can't collect the same one. */
+  async moveLink(id: string, from: LinkStatus, to: LinkStatus, orderId?: string | null): Promise<boolean> {
+    const rows = await this.db.query(
+      `update links set status = $3, order_id = case when $5 then $4 else order_id end,
+         auth = case when $3 = 'cancelled' then null else auth end, updated_at = $6
+       where id = $1 and status = $2 returning id`,
+      [id, from, to, orderId ?? null, orderId !== undefined, Date.now()],
+    );
+    return rows.length === 1;
+  }
+
+  async openLinks(sender: string): Promise<number> {
+    const [r] = await this.db.query<{ n: number }>("select count(*) as n from links where sender = $1 and status = 'open' and expires_at > $2", [sender.toLowerCase(), Date.now()]);
+    return Number(r?.n ?? 0);
   }
 
   async createPartner(p: Omit<Partner, "createdAt">): Promise<Partner> {

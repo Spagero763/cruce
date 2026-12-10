@@ -45,6 +45,9 @@ export function Nav() {
           <TLink to="/#how" className="nav-link nav-link--how">
             {t("nav.how")}
           </TLink>
+          <TLink to="/send" className="nav-link">
+            {t("nav.send")}
+          </TLink>
           <TLink to="/developers" className="nav-link">
             <span className="nav-long">{t("nav.dev")}</span>
             <span className="nav-short">{t("nav.dev.short")}</span>
@@ -93,6 +96,7 @@ export function Footer() {
         </div>
         <p className="footer-line">{t("footer.line")}</p>
         <nav className="footer-links">
+          <TLink to="/send">{t("footer.send")}</TLink>
           <TLink to="/cash-out">{t("footer.cash")}</TLink>
           <TLink to="/help">{t("footer.help")}</TLink>
           <TLink to="/help#support">{t("footer.support")}</TLink>

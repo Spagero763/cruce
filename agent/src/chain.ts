@@ -53,6 +53,7 @@ export interface Authorization {
 
 const EIP3009_ABI = parseAbi([
   "function transferWithAuthorization(address from, address to, uint256 value, uint256 validAfter, uint256 validBefore, bytes32 nonce, uint8 v, bytes32 r, bytes32 s)",
+  "function authorizationState(address authorizer, bytes32 nonce) view returns (bool)",
 ]);
 const PERMIT2_ABI = parseAbi([
   "function allowance(address owner, address token, address spender) view returns (uint160 amount, uint48 expiration, uint48 nonce)",
@@ -144,10 +145,14 @@ export function createChain(cfg: Config, store: Store) {
       write(token(code), erc20Abi, "transfer", [to, amount], onHash),
 
     /** Moves someone else's dollars on their signed say-so, so a wallet with no CELO can still send. */
-    transferWithAuthorization: (code: CurrencyCode, a: Authorization, signature: Hex) => {
+    transferWithAuthorization: (code: CurrencyCode, a: Authorization, signature: Hex, onHash?: (hash: Hex) => Promise<void>) => {
       const { r, s, v } = parseSignature(signature);
-      return write(token(code), EIP3009_ABI, "transferWithAuthorization", [a.from, a.to, a.value, a.validAfter, a.validBefore, a.nonce, Number(v ?? 27n), r, s]);
+      return write(token(code), EIP3009_ABI, "transferWithAuthorization", [a.from, a.to, a.value, a.validAfter, a.validBefore, a.nonce, Number(v ?? 27n), r, s], onHash);
     },
+
+    /** Whether a signed transfer was already spent or withdrawn. Null when the token can't say. */
+    authorizationUsed: (code: CurrencyCode, from: Address, nonce: Hex): Promise<boolean | null> =>
+      pub.readContract({ address: token(code), abi: EIP3009_ABI, functionName: "authorizationState", args: [from, nonce] }).catch(() => null),
 
     /** How much of `code` a receipt delivered to the agent, and from whom. */
     received(receipt: TransactionReceipt, code: CurrencyCode) {

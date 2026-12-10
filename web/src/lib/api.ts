@@ -39,7 +39,7 @@ export interface AppConfig {
   agent: `0x${string}`;
   agentId: string | null;
   currencies: Currency[];
-  limits: { minUsd: number; maxUsd: number; feeBps: number; partnerBps: number; quoteSeconds: number; slippageBps: number };
+  limits: { minUsd: number; maxUsd: number; feeBps: number; partnerBps: number; quoteSeconds: number; slippageBps: number; linkMaxUsd?: number; linkDays?: number };
 }
 
 export type OrderStatus = "awaiting_payment" | "paid" | "swapping" | "paying_out" | "done" | "refunding" | "refunded" | "attention";
@@ -121,6 +121,24 @@ export interface Partner {
   shareBps: number;
 }
 
+export type LinkState = "open" | "claiming" | "claimed" | "cancelled" | "expired";
+
+export interface MoneyLink {
+  id: string;
+  mark: string;
+  state: LinkState;
+  token: string;
+  amount: string;
+  display: string;
+  sender: string;
+  name: string | null;
+  note: string | null;
+  createdAt: number;
+  expiresAt: number;
+  funded: boolean | null;
+  collected: { to: string; status: OrderStatus; out: string | null; payoutTx: string | null; refundTx: string | null } | null;
+}
+
 export interface Signed {
   address: string;
   nonce: string;
@@ -169,6 +187,12 @@ export const api = {
   myOrders: (address: string) => req<{ orders: Order[] }>(`/api/wallets/${address}/orders`),
   send: (body: { token: string; from: string; to: string; value: string; validAfter: string; validBefore: string; nonce: string; signature: string }) =>
     req<{ tx: string }>("/api/wallet/send", { method: "POST", body: JSON.stringify(body) }),
+  createLink: (body: { token: string; from: string; value: string; validBefore: string; nonce: string; signature: string; secretHash: string; name?: string; note?: string }) =>
+    req<{ link: MoneyLink }>("/api/links", { method: "POST", body: JSON.stringify(body) }),
+  link: (id: string) => req<{ link: MoneyLink }>(`/api/links/${id}`),
+  claimLink: (id: string, body: { secret: string; to: string; recipient: string; orderId: string }) =>
+    req<{ order: Order }>(`/api/links/${id}/claim`, { method: "POST", body: JSON.stringify(body) }),
+  cancelLink: (id: string, secret: string) => req<{ link: MoneyLink }>(`/api/links/${id}/cancel`, { method: "POST", body: JSON.stringify({ secret }) }),
   createPartner: (name: string, auth: Signed, address?: string) =>
     req<{ partner: Partner }>("/api/partners", { method: "POST", body: JSON.stringify({ name, address, auth }) }),
   partner: (code: string) => req<{ partner: Partner; stats: { done: number; usd: string } }>(`/api/partners/${code}`),
