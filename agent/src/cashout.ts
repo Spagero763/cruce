@@ -7,6 +7,15 @@ import type { CurrencyCode } from "./currencies.js";
 
 export type Method = "bank" | "mobile_money" | "mercado_pago" | "pix" | "airtime";
 
+/** `docs` is the provider's own statement, `seen` is something a person watched happen, `unknown` is neither yet. */
+export interface Answer {
+  code: string;
+  basis: "docs" | "seen" | "unknown";
+  text: string;
+}
+
+const UNKNOWN: Answer = { code: "unknown", basis: "unknown", text: "Not checked yet." };
+
 export interface CashOutRoute {
   provider: "Fonbnk" | "Ripio";
   url: string;
@@ -18,6 +27,8 @@ export interface CashOutRoute {
   docs: string;
   checked: string;
   reached: "landing" | "first_screen" | "identity_check";
+  /** What people ask a wallet's support desk: the ID check, a payout that fails, and how long one takes. */
+  answers: { id: Answer; failed: Answer; time: Answer };
 }
 
 export interface CashOutCountry {
@@ -38,6 +49,11 @@ const fonbnk = (country: string, methods: Method[], limits: CashOutRoute["limits
   docs: `https://docs.fonbnk.com/countries/${page}`,
   checked: "2026-12-09",
   reached: "landing",
+  answers: {
+    id: { code: "fonbnk_id", basis: "docs", text: "Email and a one-time code. Fonbnk's docs say cashing out here needs no ID document. It is a switch Fonbnk sets per country, so it can change." },
+    failed: { code: "fonbnk_failed", basis: "docs", text: "Fonbnk's order states include a retry, then a refund. Its docs do not say in which token the refund arrives." },
+    time: { code: "fonbnk_time", basis: "docs", text: "Minutes, by Fonbnk's docs for bank transfer and airtime." },
+  },
 });
 
 const ripio = (country: string, token: CurrencyCode, methods: Method[], checked: string, reached: CashOutRoute["reached"]): CashOutRoute => ({
@@ -49,6 +65,11 @@ const ripio = (country: string, token: CurrencyCode, methods: Method[], checked:
   docs: "https://ramp.ripio.com",
   checked,
   reached,
+  answers: {
+    id: reached === "identity_check" ? { code: "ripio_id", basis: "seen", text: "Ripio's identity check comes before the first sale." } : UNKNOWN,
+    failed: UNKNOWN,
+    time: UNKNOWN,
+  },
 });
 
 const COUNTRIES: Omit<CashOutCountry, "reference">[] = [

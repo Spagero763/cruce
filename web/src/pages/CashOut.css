@@ -128,6 +128,17 @@
   line-height: 1.45;
 }
 
+.cash-asked {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.cash-facts .cash-basis {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+
 .cash-note {
   margin-top: 36px;
   max-width: 70ch;

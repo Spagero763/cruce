@@ -18,6 +18,14 @@ describe("the cash-out map", () => {
     expect(countries[4].routes[0]).toMatchObject({ checked: "2026-12-10", reached: "identity_check" });
   });
 
+  it("answers the ID, failed payout and timing questions only as far as they are known", async () => {
+    const countries = await createCashOut(answering("1470.5")).countries();
+    const [ng, , , ar, br] = countries.map((c) => c.routes[0].answers);
+    expect(Object.values(ng).map((a) => a.basis)).toEqual(["docs", "docs", "docs"]);
+    expect(br.id.basis).toBe("seen");
+    expect([ar.id, ar.failed, ar.time, br.failed, br.time].map((a) => a.basis)).toEqual(Array(5).fill("unknown"));
+  });
+
   it("shows no comparison rather than a wrong one when the source fails", async () => {
     const failing = (async () => {
       throw new Error("down");

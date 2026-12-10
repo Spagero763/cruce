@@ -19,6 +19,18 @@ const METHOD: Record<CashOutMethod, Key> = {
   airtime: "cash.method.airtime",
 };
 
+const ANSWER: Record<string, Key> = {
+  fonbnk_id: "cash.ans.fonbnk_id",
+  fonbnk_failed: "cash.ans.fonbnk_failed",
+  fonbnk_time: "cash.ans.fonbnk_time",
+  ripio_id: "cash.ans.ripio_id",
+  unknown: "cash.ans.unknown",
+};
+const ASKED = [
+  ["id", "cash.ask.id"],
+  ["failed", "cash.ask.failed"],
+  ["time", "cash.ask.time"],
+] as const;
 const CHECKED: Record<string, Key> = { first_screen: "cash.checked.firstScreen", identity_check: "cash.checked.identity" };
 
 export function CashOut() {
@@ -173,6 +185,23 @@ export function CashOut() {
               </dd>
             </div>
           </dl>
+
+          {route.answers && (
+            <dl className="cash-facts cash-asked">
+              {ASKED.map(([part, title]) => {
+                const answer = route.answers![part];
+                return (
+                  <div key={part}>
+                    <dt>{t(title)}</dt>
+                    <dd>
+                      <span>{ANSWER[answer.code] ? t(ANSWER[answer.code], { provider: route.provider }) : answer.text}</span>
+                      {answer.basis !== "unknown" && <em className="cash-basis">{t(answer.basis === "seen" ? "cash.basis.seen" : "cash.basis.docs", { provider: route.provider })}</em>}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          )}
 
           <p className="note cash-note">{t("cash.note", { provider: route.provider })}</p>
         </>
