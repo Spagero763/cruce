@@ -19,6 +19,8 @@ const METHOD: Record<CashOutMethod, Key> = {
   airtime: "cash.method.airtime",
 };
 
+const CHECKED: Record<string, Key> = { first_screen: "cash.checked.firstScreen", identity_check: "cash.checked.identity" };
+
 export function CashOut() {
   const { t, locale } = useI18n();
   const { country: slug } = useParams();
@@ -167,7 +169,7 @@ export function CashOut() {
               <dt>{t("cash.fact.checked")}</dt>
               <dd>
                 <strong className="mono">{new Date(`${route.checked}T00:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</strong>
-                <span>{route.provider === "Ripio" ? t("cash.checked.firstScreen") : t("cash.checked.body", { provider: route.provider })}</span>
+                <span>{t(CHECKED[route.reached ?? ""] ?? "cash.checked.body", { provider: route.provider })}</span>
               </dd>
             </div>
           </dl>

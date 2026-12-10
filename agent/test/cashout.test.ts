@@ -14,6 +14,8 @@ describe("the cash-out map", () => {
     expect(ar.routes[0].url).toBe("https://ramp.ripio.com/off-ramp?country=AR&chain=42220&token=WARS");
     expect(ar.routes[0].accepts).toEqual(["wARS"]);
     expect(ar.reference).toBeNull();
+    expect(ar.routes[0].reached).toBe("first_screen");
+    expect(countries[4].routes[0]).toMatchObject({ checked: "2026-12-10", reached: "identity_check" });
   });
 
   it("shows no comparison rather than a wrong one when the source fails", async () => {

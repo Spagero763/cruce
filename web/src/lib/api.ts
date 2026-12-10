@@ -22,7 +22,7 @@ export interface CashOutCountry {
   code: string;
   name: string;
   currency: string;
-  routes: { provider: string; url: string; accepts: string[]; methods: CashOutMethod[]; limits: { min: number; max: number } | null; docs: string; checked: string }[];
+  routes: { provider: string; url: string; accepts: string[]; methods: CashOutMethod[]; limits: { min: number; max: number } | null; docs: string; checked: string; reached?: "landing" | "first_screen" | "identity_check" }[];
   reference: { perDollar: number; source: string; at: number } | null;
 }
 
