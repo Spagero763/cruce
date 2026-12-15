@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { erc20Abi, parseUnits } from "viem";
 import { CurrencyMark } from "../components/CurrencyMark";
 import { Arrow, Magnetic } from "../components/Magnetic";
+import { Code } from "../components/Code";
 import { Note } from "../components/Note";
 import { api, type AppConfig, type Currency, type MoneyLink, type Quote } from "../lib/api";
 import { explain } from "../lib/explain";
@@ -57,6 +58,7 @@ export function Send() {
   const [made, setMade] = useState<MoneyLink | null>(null);
   const [sealed, setSealed] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
+  const [code, setCode] = useState<{ url: string; amount: string } | null>(null);
   const [sent, setSent] = useState<SentLink[]>(sentLinks);
   const [views, setViews] = useState<Record<string, MoneyLink | null>>({});
 
@@ -378,6 +380,9 @@ export function Send() {
                 {copied === made.id ? t("send.copied") : t("send.copy")}
               </Magnetic>
             </div>
+            <button type="button" className="text-btn" onClick={() => setCode({ url, amount: sending })}>
+              {t("send.code")}
+            </button>
             {canShare && (
               <button type="button" className="text-btn" onClick={() => void navigator.share({ text }).catch(() => {})}>
                 {t("send.share")}
@@ -412,6 +417,9 @@ export function Send() {
                       <button type="button" className="text-btn" onClick={() => copy(l.id, l.secret)}>
                         {copied === l.id ? t("send.copied") : t("send.copy")}
                       </button>
+                      <button type="button" className="text-btn" onClick={() => setCode({ url: linkUrl(l.id, l.secret), amount: money(l.amount, c) })}>
+                        {t("send.code.short")}
+                      </button>
                       <button type="button" className="text-btn" onClick={() => void cancel(l)}>
                         {t("send.cancel")}
                       </button>
@@ -423,6 +431,8 @@ export function Send() {
           </ul>
         </section>
       )}
+
+      {code && <Code url={code.url} title={t("send.code.title", { amount: code.amount })} body={t("send.code.body")} close={t("send.code.close")} onClose={() => setCode(null)} />}
     </div>
   );
 }
