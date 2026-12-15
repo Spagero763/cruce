@@ -103,6 +103,13 @@ describe("small pieces", () => {
     expect(await s.gaslessDown(Date.now() + 60_000)).toBe(false);
   });
 
+  it("knows when the gasless rail lately refused the seller's key", async () => {
+    const s = await memoryStore();
+    const o = await s.createOrder(await s.createQuote(quote), ID, null);
+    await s.addEvent(o.id, "payment_refused", { stage: "settle", reason: 'Facilitator settle failed (401): {"error":"unauthorized","message":"Invalid API key"}' });
+    expect(await s.gaslessDown(Date.now() - 60_000)).toBe(true);
+  });
+
   it("reads the order id only from a well-formed pay path", () => {
     expect(orderIdFromPath(`/x402/orders/${ID}/pay`)).toBe(ID);
     expect(orderIdFromPath("/x402/orders/nope/pay")).toBeNull();

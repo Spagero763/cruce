@@ -576,9 +576,9 @@ export class Store {
     ]);
   }
 
-  /** True when the facilitator lately refused to settle for lack of funds: nothing moved, and it will refuse again. */
+  /** True when the facilitator lately refused to settle for lack of funds or a rejected key: nothing moved, and it will refuse again. */
   async gaslessDown(since: number): Promise<boolean> {
-    const rows = await this.db.query("select 1 from events where kind = 'payment_refused' and at > $1 and detail::text ilike '%settlement funds%' limit 1", [since]);
+    const rows = await this.db.query("select 1 from events where kind = 'payment_refused' and at > $1 and (detail::text ilike '%settlement funds%' or detail::text ilike '%invalid api key%' or detail::text ilike '%unauthorized%') limit 1", [since]);
     return rows.length > 0;
   }
 
