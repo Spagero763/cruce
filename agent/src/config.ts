@@ -43,6 +43,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     minOrderUsd: Number(env.MIN_ORDER_USD ?? 2),
     /** A lower ceiling for any order that touches naira. */
     nairaMaxUsd: Number(env.NAIRA_MAX_USD ?? 500),
+    /** The one price of each fixed agent route. */
+    fixedUsd: Number(env.FIXED_USD ?? 5),
     /** Money sent as a link: the most one link may carry, and how long it can wait to be collected. */
     linkMaxUsd: Number(env.LINK_MAX_USD ?? 50),
     linkDays: Number(env.LINK_DAYS ?? 7),

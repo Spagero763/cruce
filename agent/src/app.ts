@@ -14,7 +14,8 @@ import { RUNNING, type Engine } from "./engine.js";
 import { HttpError } from "./http.js";
 import { claimBody, createLinks, newLink, previewPage } from "./links.js";
 import { createCashOut } from "./cashout.js";
-import { applyPayment, checkDirect, CONVERT_ROUTE, convertOrderId, createPayments, parseConvert, PAY_ROUTE } from "./payments.js";
+import { decodePaymentSignatureHeader } from "@x402/core/http";
+import { applyPayment, checkDirect, CONVERT_ROUTE, convertOrderId, createPayments, FIXED_ROUTE, FIXED_TO, fixedAsk, fixedRoute, fixedTo, parseConvert, PAY_ROUTE, type ConvertAsk } from "./payments.js";
 import type { Rates, Reference } from "./rates.js";
 import { NoRoute, price, priceForOutput, type Venues } from "./router.js";
 import { hostOf, pickOffer, readOffers } from "./target.js";
@@ -100,7 +101,7 @@ export function createApp(cfg: Config, store: Store, chain: Chain, venues: Venue
       agent: chain.address,
       agentId: cfg.agentId?.toString() ?? null,
       currencies: await availability.currencies(),
-      limits: { minUsd: cfg.minOrderUsd, maxUsd: cfg.maxOrderUsd, nairaMaxUsd: cfg.nairaMaxUsd, feeBps: cfg.feeBps, partnerBps: cfg.partnerBps, quoteSeconds: cfg.quoteTtlMs / 1000, slippageBps: cfg.slippageBps, linkMaxUsd: cfg.linkMaxUsd, linkDays: cfg.linkDays },
+      limits: { minUsd: cfg.minOrderUsd, maxUsd: cfg.maxOrderUsd, nairaMaxUsd: cfg.nairaMaxUsd, fixedUsd: cfg.fixedUsd, feeBps: cfg.feeBps, partnerBps: cfg.partnerBps, quoteSeconds: cfg.quoteTtlMs / 1000, slippageBps: cfg.slippageBps, linkMaxUsd: cfg.linkMaxUsd, linkDays: cfg.linkDays },
     });
   });
 
@@ -425,10 +426,9 @@ export function createApp(cfg: Config, store: Store, chain: Chain, venues: Venue
   app.get("/.well-known/x402", (c) =>
     c.json({
       version: 1,
-      resources: [`${cfg.publicUrl}${CONVERT_ROUTE}`],
+      resources: [`${cfg.publicUrl}${CONVERT_ROUTE}`, ...FIXED_TO.map((to) => `${cfg.publicUrl}${fixedRoute(to)}`)],
       name: "Cruce",
-      description:
-        "Change dollars, pesos, reais and naira into each other on Celo in one paid call. The query names the conversion (from, to, amount, recipient, minOut); the 402 asks for exactly the amount to convert.",
+      description: `Change dollars, pesos, reais and naira into each other on Celo in one paid call. ${CONVERT_ROUTE} takes the conversion in the query (from, to, amount, recipient, minOut) and asks for exactly the amount to convert. ${FIXED_TO.map((to) => fixedRoute(to)).join(", ")} have one price, ${cfg.fixedUsd} USDT or USDC, and send what they buy back to the payer.`,
       homepage: cfg.webOrigin,
     }),
   );
@@ -441,6 +441,14 @@ export function createApp(cfg: Config, store: Store, chain: Chain, venues: Venue
     if (ask.recipient?.toLowerCase() === chain.address.toLowerCase()) throw new Error("that is the agent's own address");
     await next();
   });
+  // A fixed route takes no input at all; only the menu exists.
+  app.use(FIXED_ROUTE, async (c, next) => {
+    const to = fixedTo(c.req.path);
+    if (!to) return c.json({ error: `buy one of ${FIXED_TO.join(", ")}` }, 404);
+    await limit(`convert:${ip(c)}`, 120, 3_600_000);
+    if (!(await enabled(to))) throw new HttpError(503, `${to} is paused right now, nothing was taken`);
+    await next();
+  });
   app.use(paymentMiddleware(routes, server));
   // Settlement and the run happen after this handler, so the state is read back with a GET.
   app.post(PAY_ROUTE, (c) => c.json({ ok: true, id: c.req.param("id") }));
@@ -451,11 +459,25 @@ export function createApp(cfg: Config, store: Store, chain: Chain, venues: Venue
     c.header("cache-control", "no-store");
     const header = c.req.header("payment-signature") || c.req.header("x-payment");
     if (!header) throw new HttpError(402, "payment required");
-    const answer = (order: Order) => c.json({ order: publicOrder(order), status: `${cfg.publicUrl}/api/orders/${order.id}` });
+    return c.json(await openPaid(header, () => parseConvert(c.req.query())));
+  });
+
+  app.on(["GET", "POST"], FIXED_ROUTE, async (c) => {
+    c.header("cache-control", "no-store");
+    const header = c.req.header("payment-signature") || c.req.header("x-payment");
+    const to = fixedTo(c.req.path);
+    if (!header || !to) throw new HttpError(402, "payment required");
+    return c.json(await openPaid(header, () => fixedAsk(cfg.fixedUsd, to, decodePaymentSignatureHeader(header).accepted.asset)));
+  });
+
+  // The order takes its id from the payment, so a retry of the same payment finds the same order
+  // instead of opening a second one.
+  async function openPaid(header: string, read: () => ConvertAsk) {
+    const answer = (order: Order) => ({ order: publicOrder(order), status: `${cfg.publicUrl}/api/orders/${order.id}` });
     const id = convertOrderId(header);
     const existing = await store.order(id);
     if (existing) return answer(existing);
-    const ask = parseConvert(c.req.query());
+    const ask = read();
     const partner = ask.partner ? await store.partner(ask.partner) : null;
     const ref = await rates.reference().catch(() => null);
     const priced = await price(cfg, venues, ask.from, ask.to, ask.amountIn, ref);
@@ -475,7 +497,7 @@ export function createApp(cfg: Config, store: Store, chain: Chain, venues: Venue
       expiresAt: Date.now() + cfg.quoteTtlMs,
     });
     return answer(await store.createOrder(quote, id, ask.recipient));
-  });
+  }
 
   return app;
 }

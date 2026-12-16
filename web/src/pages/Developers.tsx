@@ -134,6 +134,13 @@ export function Developers() {
               <li>
                 <span className="mono">GET</span>
                 <span>
+                  <span className="mono">/x402/to/wBRL · wARS · wCOP</span>
+                  <em>a set price, {config?.limits.fixedUsd ?? 5} USDT or USDC, and what it buys goes back to the wallet that paid; nothing to fill in</em>
+                </span>
+              </li>
+              <li>
+                <span className="mono">GET</span>
+                <span>
                   <span className="mono">/api/orders/:id</span>
                   <em>status, legs with transactions, payout, refund</em>
                 </span>

@@ -63,10 +63,33 @@ export function parseConvert(q: Record<string, string | string[] | undefined>): 
  */
 export const convertOrderId = (paymentHeader: string): Hex => keccak256(toHex(paymentHeader));
 
+// A set menu for agents that must not pick an amount or a recipient: each route has one price in
+// dollars, and what it buys goes back to the wallet that paid, never anywhere else.
+export const FIXED_TO = ["wBRL", "wARS", "wCOP"] as const satisfies readonly CurrencyCode[];
+export type FixedTo = (typeof FIXED_TO)[number];
+export const FIXED_PAY = ["USDT", "USDC"] as const satisfies readonly CurrencyCode[];
+const FIXED_PREFIX = "/x402/to/";
+export const FIXED_ROUTE = `${FIXED_PREFIX}:code`;
+const FIXED_NAMES: Record<FixedTo, string> = { wBRL: "Brazilian reais", wARS: "Argentine pesos", wCOP: "Colombian pesos" };
+export const fixedRoute = (code: FixedTo) => `${FIXED_PREFIX}${code}`;
+
+export function fixedTo(path: string): FixedTo | null {
+  if (!path.startsWith(FIXED_PREFIX)) return null;
+  const code = path.slice(FIXED_PREFIX.length);
+  return (FIXED_TO as readonly string[]).includes(code) ? (code as FixedTo) : null;
+}
+
+/** The conversion a fixed route stands for, paid in the asset the payment chose. */
+export function fixedAsk(usd: number, to: FixedTo, asset: string): ConvertAsk {
+  const from = byAddress(asset);
+  if (!from || !(FIXED_PAY as readonly string[]).includes(from)) throw new Error("pay with USDT or USDC");
+  return { from, to, amountIn: parseUnits(String(usd), CURRENCIES[from].decimals), recipient: null, minOut: null, partner: null };
+}
+
 /** The order a settled payment belongs to: named in the path, or derived from the payment. */
 export function orderIdOf(request: { path?: string; paymentHeader?: string } | undefined): Hex | null {
   const path = request?.path ?? "";
-  if (path === CONVERT_ROUTE) return request?.paymentHeader ? convertOrderId(request.paymentHeader) : null;
+  if (path === CONVERT_ROUTE || fixedTo(path)) return request?.paymentHeader ? convertOrderId(request.paymentHeader) : null;
   return orderIdFromPath(path);
 }
 
@@ -235,6 +258,37 @@ export function createPayments(cfg: Config, store: Store, chain: Chain, engine: 
     [`GET ${CONVERT_ROUTE}`]: convert("GET"),
     [`POST ${CONVERT_ROUTE}`]: convert("POST"),
   };
+  for (const to of FIXED_TO) {
+    const c = CURRENCIES[to];
+    const accepts = FIXED_PAY.map((code) => {
+      const p = CURRENCIES[code];
+      return {
+        scheme: "exact",
+        network: cfg.caip2,
+        payTo: chain.address,
+        price: { amount: parseUnits(String(cfg.fixedUsd), p.decimals).toString(), asset: p.address, extra: { ...p.domain, assetTransferMethod: p.method } },
+        maxTimeoutSeconds: 300,
+      };
+    });
+    const description = `${cfg.fixedUsd} dollars of ${FIXED_NAMES[to]} on Celo. Pay ${cfg.fixedUsd} USDT or USDC; the ${c.label} goes back to the wallet that paid, at the best price across Celo's venues, with a guaranteed minimum or a full refund.`;
+    for (const method of ["GET", "POST"] as const)
+      routes[`${method} ${fixedRoute(to)}`] = {
+        accepts,
+        description,
+        mimeType: "application/json",
+        extensions:
+          method === "GET"
+            ? {
+                ...extensions,
+                ...declareDiscoveryExtension({
+                  input: {},
+                  inputSchema: { properties: {} },
+                  output: { example: { order: { id: "0x…", status: "awaiting_payment", from: "USDT", to }, status: "https://usecruce.xyz/api/orders/0x…" } },
+                }),
+              }
+            : extensions,
+      };
+  }
 
   // The order comes from the request that was priced, never from the payload: the client writes
   // the payload's resource field, so trusting it would let one payment run another order.

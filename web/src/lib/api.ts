@@ -39,7 +39,7 @@ export interface AppConfig {
   agent: `0x${string}`;
   agentId: string | null;
   currencies: Currency[];
-  limits: { minUsd: number; maxUsd: number; nairaMaxUsd?: number; feeBps: number; partnerBps: number; quoteSeconds: number; slippageBps: number; linkMaxUsd?: number; linkDays?: number };
+  limits: { minUsd: number; maxUsd: number; nairaMaxUsd?: number; fixedUsd?: number; feeBps: number; partnerBps: number; quoteSeconds: number; slippageBps: number; linkMaxUsd?: number; linkDays?: number };
 }
 
 export type OrderStatus = "awaiting_payment" | "paid" | "swapping" | "paying_out" | "done" | "refunding" | "refunded" | "attention";

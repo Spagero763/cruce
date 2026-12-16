@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createEngine } from "../src/engine.js";
-import { applyPayment, CONVERT_ROUTE, convertOrderId, orderIdOf, parseConvert } from "../src/payments.js";
+import { CURRENCIES } from "../src/currencies.js";
+import { applyPayment, CONVERT_ROUTE, convertOrderId, fixedAsk, fixedRoute, fixedTo, orderIdOf, parseConvert } from "../src/payments.js";
 import { price } from "../src/router.js";
 import { cfg, fakes, FRIEND, PAYER, units } from "./fakes.js";
 import { memoryStore } from "./memory.js";
@@ -72,5 +73,37 @@ describe("converting in one paid call", () => {
     const order = await store.createOrder(quote, convertOrderId(HEADER), null);
     expect(await applyPayment(store, order, { payer: PAYER, currency: "USDT", amount: units("USDT", "4").toString(), tx: "0xshort" })).toBe("mismatch");
     expect(await applyPayment(store, null, { payer: PAYER, currency: "USDT", amount: units("USDT", "5").toString(), tx: "0xnone" })).toBe("no_order");
+  });
+});
+
+describe("the fixed agent menu", () => {
+  it("knows only the routes on the menu", () => {
+    expect(fixedTo(fixedRoute("wBRL"))).toBe("wBRL");
+    expect(fixedTo("/x402/to/cNGN")).toBeNull();
+    expect(fixedTo("/x402/to/wBRL/extra")).toBeNull();
+    expect(fixedTo(CONVERT_ROUTE)).toBeNull();
+    expect(orderIdOf({ path: fixedRoute("wARS"), paymentHeader: HEADER })).toBe(convertOrderId(HEADER));
+    expect(orderIdOf({ path: "/x402/to/cNGN", paymentHeader: HEADER })).toBeNull();
+  });
+
+  it("sets the amount and never takes a recipient", () => {
+    expect(fixedAsk(5, "wCOP", CURRENCIES.USDC.address)).toEqual({ from: "USDC", to: "wCOP", amountIn: units("USDC", "5"), recipient: null, minOut: null, partner: null });
+    expect(() => fixedAsk(5, "wCOP", CURRENCIES.wARS.address)).toThrow("USDT or USDC");
+    expect(() => fixedAsk(5, "wCOP", FRIEND)).toThrow("USDT or USDC");
+  });
+
+  it("sends what it buys back to the wallet that paid", async () => {
+    const store = await memoryStore();
+    const f = fakes();
+    const ask = fixedAsk(5, "wBRL", CURRENCIES.USDT.address);
+    const p = await price(cfg, f.venues, ask.from, ask.to, ask.amountIn);
+    const quote = await store.createQuote({ id: "fq1", from: ask.from, to: ask.to, amountIn: p.amountIn.toString(), estOut: p.estOut.toString(), minOut: p.minOut.toString(), fee: p.fee.toString(), usd: p.usd, route: p.route, partner: null, target: null, expiresAt: Date.now() + 45_000 });
+    const id = orderIdOf({ path: fixedRoute("wBRL"), paymentHeader: HEADER })!;
+    await store.createOrder(quote, id, ask.recipient);
+    expect(await applyPayment(store, await store.order(id), { payer: PAYER, currency: "USDT", amount: ask.amountIn.toString(), tx: "0xfixed" })).toBe("applied");
+    const done = (await createEngine(cfg, store, f.chain, f.venues, quiet).run(id))!;
+    expect(done.status).toBe("done");
+    expect(f.transfers.at(-1)).toMatchObject({ code: "wBRL", to: PAYER });
+    expect(f.transfers.at(-1)!.amount).toBeGreaterThanOrEqual(p.minOut);
   });
 });
