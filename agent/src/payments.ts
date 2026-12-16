@@ -23,7 +23,7 @@ export function orderIdFromPath(path: string): Hex | null {
 // One call that prices, takes the payment and converts: the trade is written in the query, so an
 // agent that has never spoken to Cruce can pay it from the 402 alone.
 export const CONVERT_ROUTE = "/x402/convert";
-const CONVERT_DEFAULT = { from: "USDT", to: "cNGN", amount: "5" };
+const CONVERT_DEFAULT = { from: "USDT", to: "wBRL", amount: "5" };
 const DECIMAL = /^\d+(\.\d{1,18})?$/;
 
 export interface ConvertAsk {
@@ -255,7 +255,7 @@ export function createPayments(cfg: Config, store: Store, chain: Chain, engine: 
                 },
                 required: ["from", "to", "amount"],
               },
-              output: { example: { order: { id: "0x…", status: "awaiting_payment", from: "USDT", to: "cNGN" }, status: "https://usecruce.xyz/api/orders/0x…" } },
+              output: { example: { order: { id: "0x…", status: "awaiting_payment", from: "USDT", to: "wBRL" }, status: "https://usecruce.xyz/api/orders/0x…" } },
             }),
           }
         : extensions,

@@ -11,7 +11,7 @@ const HEADER = "eyJ4NDAyVmVyc2lvbiI6Mn0";
 
 describe("converting in one paid call", () => {
   it("prices a bare request as the smallest example", () => {
-    expect(parseConvert({})).toEqual({ from: "USDT", to: "cNGN", amountIn: units("USDT", "5"), recipient: null, minOut: null, partner: null });
+    expect(parseConvert({})).toEqual({ from: "USDT", to: "wBRL", amountIn: units("USDT", "5"), recipient: null, minOut: null, partner: null });
   });
 
   it("reads the conversion, the recipient and the floor from the query", () => {
