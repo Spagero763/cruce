@@ -10,6 +10,7 @@
     { "source": "/api/:path*", "destination": "/api" },
     { "source": "/x402/:path*", "destination": "/api" },
     { "source": "/.well-known/:path*", "destination": "/api" },
+    { "source": "/openapi.json", "destination": "/api" },
     {
       "source": "/l/:id",
       "has": [{ "type": "header", "key": "user-agent", "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|Discordbot|LinkedInBot).*" }],

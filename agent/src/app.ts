@@ -19,6 +19,7 @@ import { applyPayment, checkDirect, CONVERT_ROUTE, convertOrderId, createPayment
 import type { Rates, Reference } from "./rates.js";
 import { NoRoute, price, priceForOutput, type Venues } from "./router.js";
 import { hostOf, pickOffer, readOffers } from "./target.js";
+import { openapi } from "./openapi.js";
 import type { createWorker } from "./worker.js";
 
 const signed = z.object({ address: z.string(), nonce: z.string(), signature: z.string().startsWith("0x") });
@@ -422,6 +423,7 @@ export function createApp(cfg: Config, store: Store, chain: Chain, venues: Venue
     if (!quote || Date.now() > quote.expiresAt + PAY_GRACE_MS) return c.json({ error: "that quote expired, get a fresh one" }, 410);
     await next();
   });
+  app.get("/openapi.json", (c) => c.json(openapi(cfg, chain.address)));
   // What x402 indexers read before they probe the paid route.
   app.get("/.well-known/x402", (c) =>
     c.json({
