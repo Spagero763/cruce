@@ -165,6 +165,19 @@ class ExplainedFacilitator extends HTTPFacilitatorClient {
     }
   }
 
+  // A fresh instance asks the facilitator what it settles before it can price anything. One
+  // dropped connection there would turn a paid route into a 500, so it is asked again.
+  override async getSupported(...args: Parameters<HTTPFacilitatorClient["getSupported"]>) {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await super.getSupported(...args);
+      } catch (err) {
+        if (attempt >= 4) throw err;
+        await new Promise((r) => setTimeout(r, 250 * attempt));
+      }
+    }
+  }
+
   override async verify(...args: Parameters<HTTPFacilitatorClient["verify"]>) {
     const [payload, requirements] = args;
     const refused = async (reason: string) => this.note({ stage: "verify", ...this.who(payload as never), reason, details: await this.why(payload, requirements) }).catch(() => {});
