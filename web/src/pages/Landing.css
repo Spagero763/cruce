@@ -61,6 +61,11 @@
   text-underline-offset: 4px;
   transition: color 0.2s var(--ease-out);
 }
+@media (max-width: 600px) {
+  .hero-agents {
+    font-size: 15px;
+  }
+}
 .hero-agents svg {
   width: 16px;
   height: 16px;
