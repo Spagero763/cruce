@@ -50,6 +50,25 @@
   color: var(--muted);
   margin: 0 0 36px;
 }
+.hero-agents {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: -16px 0 32px;
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 0.2s var(--ease-out);
+}
+.hero-agents svg {
+  width: 16px;
+  height: 16px;
+}
+.hero-agents:hover,
+.hero-agents:focus-visible {
+  color: var(--cross);
+}
 
 /* Space is held for the converter before it loads, so the copy never jumps when it lands. */
 .hero-visual { min-height: 540px; }

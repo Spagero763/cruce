@@ -55,6 +55,13 @@ describe("routing", () => {
     await expect(price(cfg, dead.venues, "wARS", "wBRL", units("wARS", "165000"))).rejects.toThrow(/no venue/);
   });
 
+  it("holds naira orders to their own lower ceiling", async () => {
+    const { venues } = fakes();
+    const low = { ...cfg, nairaMaxUsd: 5 };
+    await expect(price(low, venues, "USDT", "cNGN", units("USDT", "10"))).rejects.toThrow(/naira conversions are limited to 5 dollars/);
+    await expect(price(low, venues, "USDT", "wBRL", units("USDT", "10"))).resolves.toBeTruthy();
+  });
+
   it("refuses a quote that sits far from the reference and measures the drift", async () => {
     const { venues } = fakes();
     const ref = { perUsd: { ARS: 1650, BRL: 5.36 }, fiats: {}, at: Date.now() };

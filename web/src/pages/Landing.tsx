@@ -1,5 +1,5 @@
 import { forwardRef, memo, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Converter, HOME } from "../components/Converter";
 import { Crossing } from "../components/Crossing";
 import { CurrencyMark } from "../components/CurrencyMark";
@@ -14,7 +14,7 @@ import { gsap, lite, prefersReducedMotion, ScrollTrigger, useGSAP } from "../lib
 import "./Landing.css";
 import "./app.css";
 
-const MARQUEE = ["wARS", "wBRL", "cNGN", "wCOP", "USAT", "USDT", "USDC", "wMXN", "wCLP", "wPEN"];
+const MARQUEE = ["wARS", "wBRL", "wCOP", "USAT", "USDT", "USDC", "wMXN", "wCLP", "wPEN", "cNGN"];
 const LABEL: Record<string, string> = { USAT: "USA₮", USDT: "USD₮" };
 
 /** The crossing that follows the story. It owns its stage so a scroll step re-renders only this. */
@@ -198,6 +198,9 @@ export function Landing() {
             <p className="eyebrow">{t("hero.kicker")}</p>
             <Reveal as="h1" className="display hero-title" html={t("hero.title")} onScroll={false} delay={0.15} />
             <p className="hero-body">{t("hero.body")}</p>
+            <Link className="hero-agents" to="/developers">
+              {t("hero.agents")} <Arrow />
+            </Link>
             <div className="hero-cross-wrap">
               <Crossing from={pair.from} to={pair.to} size="md" className="hero-cross" />
               <span className="hero-count display" aria-hidden />

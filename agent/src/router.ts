@@ -116,6 +116,7 @@ export async function price(cfg: Config, v: Venues, from: CurrencyCode, to: Curr
   const minUsd = opts.minUsd ?? cfg.minOrderUsd;
   if (usd < minUsd) throw new NoRoute(`that is under the minimum of ${minUsd} dollars`);
   if (usd > cfg.maxOrderUsd) throw new NoRoute(`that is over the ${cfg.maxOrderUsd} dollar limit per conversion for now`);
+  if ((CURRENCIES[from].fiat === "NGN" || CURRENCIES[to].fiat === "NGN") && usd > cfg.nairaMaxUsd) throw new NoRoute(`naira conversions are limited to ${cfg.nairaMaxUsd} dollars each for now`);
   if (ref) {
     const drift = driftBps(best, from, to, ref);
     if (drift !== null && Math.abs(drift) > cfg.maxDriftBps) throw new NoRoute("the venues are pricing far from the market right now, try again in a minute");

@@ -14,8 +14,8 @@ import "./Converter.css";
 
 const DEFAULT_AMOUNT: Record<string, string> = { IDRX: "300000", wARS: "50000", wBRL: "250", wCOP: "150000", cNGN: "50000", wMXN: "800", wCLP: "40000", wPEN: "150", USDT: "50", USDC: "50", USAT: "50" };
 // Most people hold dollars and want the money of where they live, so that is the pair shown first.
-export const HOME: Record<Lang, string> = { en: "cNGN", es: "wARS", pt: "wBRL" };
-const ORDER = ["USDT", "USDC", "cNGN", "wARS", "wBRL", "wCOP", "wMXN", "wCLP", "wPEN", "USAT", "USDm", "IDRX"];
+export const HOME: Record<Lang, string> = { en: "wBRL", es: "wARS", pt: "wBRL" };
+const ORDER = ["USDT", "USDC", "wARS", "wBRL", "wCOP", "cNGN", "wMXN", "wCLP", "wPEN", "USAT", "USDm", "IDRX"];
 
 export interface ConverterStart {
   from?: string;

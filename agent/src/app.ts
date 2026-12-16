@@ -100,7 +100,7 @@ export function createApp(cfg: Config, store: Store, chain: Chain, venues: Venue
       agent: chain.address,
       agentId: cfg.agentId?.toString() ?? null,
       currencies: await availability.currencies(),
-      limits: { minUsd: cfg.minOrderUsd, maxUsd: cfg.maxOrderUsd, feeBps: cfg.feeBps, partnerBps: cfg.partnerBps, quoteSeconds: cfg.quoteTtlMs / 1000, slippageBps: cfg.slippageBps, linkMaxUsd: cfg.linkMaxUsd, linkDays: cfg.linkDays },
+      limits: { minUsd: cfg.minOrderUsd, maxUsd: cfg.maxOrderUsd, nairaMaxUsd: cfg.nairaMaxUsd, feeBps: cfg.feeBps, partnerBps: cfg.partnerBps, quoteSeconds: cfg.quoteTtlMs / 1000, slippageBps: cfg.slippageBps, linkMaxUsd: cfg.linkMaxUsd, linkDays: cfg.linkDays },
     });
   });
 
