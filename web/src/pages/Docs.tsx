@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useI18n, type Lang } from "../lib/i18n";
 import "./app.css";
 
-const X = "https://x.com/Spagero71";
+const X = "https://x.com/usecruce";
 const REPO = "https://github.com/Spagero763/cruce";
 const MAIL = "afolabispagero71@gmail.com";
 const UPDATED = "26 November 2026";
@@ -11,7 +11,7 @@ type Section = { id?: string; title: string; body: ReactNode };
 
 const contact = (
   <>
-    Email <a href={`mailto:${MAIL}`}>{MAIL}</a>, write to <a href={X}>@Spagero71</a> on X, or open an issue on <a href={`${REPO}/issues`}>GitHub</a>.
+    Email <a href={`mailto:${MAIL}`}>{MAIL}</a>, write to <a href={X}>@usecruce</a> on X, or open an issue on <a href={`${REPO}/issues`}>GitHub</a>.
   </>
 );
 
@@ -112,7 +112,7 @@ const HELP: Record<Lang, { title: string; lead: string; sections: Section[] }> =
         title: "¿Necesitas ayuda?",
         body: (
           <>
-            Escribe a <a href={`mailto:${MAIL}`}>{MAIL}</a>, a <a href={X}>@Spagero71</a> en X, o abre un issue en <a href={`${REPO}/issues`}>GitHub</a>.
+            Escribe a <a href={`mailto:${MAIL}`}>{MAIL}</a>, a <a href={X}>@usecruce</a> en X, o abre un issue en <a href={`${REPO}/issues`}>GitHub</a>.
           </>
         ),
       },
@@ -167,7 +167,7 @@ const HELP: Record<Lang, { title: string; lead: string; sections: Section[] }> =
         title: "Precisa de ajuda?",
         body: (
           <>
-            Escreva para <a href={`mailto:${MAIL}`}>{MAIL}</a>, para <a href={X}>@Spagero71</a> no X, ou abra uma issue no <a href={`${REPO}/issues`}>GitHub</a>.
+            Escreva para <a href={`mailto:${MAIL}`}>{MAIL}</a>, para <a href={X}>@usecruce</a> no X, ou abra uma issue no <a href={`${REPO}/issues`}>GitHub</a>.
           </>
         ),
       },
