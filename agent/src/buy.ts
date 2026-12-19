@@ -7,6 +7,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import type { Config } from "./config.js";
 import { CURRENCIES } from "./currencies.js";
 import type { Store } from "./db.js";
+import { checkBeforePay } from "./vet402.js";
 
 const DAY_MS = 86_400_000;
 const SEPOLIA_USDC = "0x01C5C0122039549AD1493B8220cABEdD739BC44E";
@@ -94,6 +95,14 @@ export function createBuy(cfg: Config, store: Store) {
     if (amount > perCall) throw new BudgetExceeded(`${service} costs ${amount}, cap is ${perCall}`);
     const spent = await store.buySpentSince(Date.now() - DAY_MS);
     if (spent + amount > perDay) throw new BudgetExceeded(`daily buy budget reached (${spent}/${perDay})`);
+
+    const method = (init.method ?? "GET").toUpperCase();
+    // Optional, with VET402_API_KEY: vet402 is asked about this URL before the wallet signs.
+    // Only BLOCK stops the call. Any other answer, or none, leaves the call as it was.
+    const vet = await checkBeforePay(url, method);
+    if (vet.checked && vet.recommendation === "BLOCK") {
+      throw new Error(`vet402 BLOCK: ${url} refused before payment (resource ${vet.resourceId!.slice(0, 12)})`);
+    }
 
     const res = await fetch(url, { ...init, headers: { ...(init.headers as Record<string, string>), "X-PAYMENT": await paymentHeader(offer) } });
     const receipt = res.headers.get("x-payment-response") ?? res.headers.get("payment-response");
